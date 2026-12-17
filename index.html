@@ -1,971 +1,1643 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>梁季・今晚吃哪鍋？</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MSI 電競筆電消消樂 | Dragon Match-3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
     <style>
+        /* =========================================
+           1. 核心變數與電競美學設定 (MSI Theme)
+           ========================================= */
         :root {
-            --bg-cream: #FFF8F0;
-            --primary-orange: #D9532F;
-            --primary-dark: #A8321A;
-            --gold: #E6A23C;
-            --gold-light: #FDF3E3;
-            --text-dark: #3B2820;
-            --text-muted: #7A5C4D;
-            --card-bg: #FFFFFF;
-            --shadow: 0 10px 25px rgba(168, 50, 26, 0.12);
+            --msi-red: #ff002b;
+            --msi-red-glow: rgba(255, 0, 43, 0.7);
+            --msi-dark: #090a0f;
+            --msi-panel: #13151f;
+            --msi-border: #2a2e42;
+            --msi-cyan: #00f3ff;
+            --msi-gold: #ffd700;
+            --msi-purple: #b829ea;
+            --msi-green: #00ff66;
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
-            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         body {
-            background-color: var(--bg-cream);
-            background-image: radial-gradient(#F3DEC9 1px, transparent 1px);
-            background-size: 20px 20px;
-            color: var(--text-dark);
+            background-color: var(--msi-dark);
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(255, 0, 43, 0.15) 0%, transparent 50%),
+                linear-gradient(rgba(19, 21, 31, 0.8) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(19, 21, 31, 0.8) 1px, transparent 1px);
+            background-size: 100% 100%, 30px 30px, 30px 30px;
+            color: var(--text-main);
+            font-family: 'Noto Sans TC', sans-serif;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 20px 16px 40px;
-        }
-
-        /* 頁首標題 */
-        header {
-            text-align: center;
-            margin-bottom: 20px;
-            width: 100%;
-            max-width: 500px;
-        }
-
-        .brand-badge {
-            display: inline-block;
-            background: var(--primary-dark);
-            color: #FFF;
-            font-size: 0.78rem;
-            letter-spacing: 2px;
-            padding: 4px 12px;
-            border-radius: 20px;
-            margin-bottom: 8px;
-        }
-
-        h1 {
-            font-size: 1.9rem;
-            color: var(--primary-dark);
-            font-weight: 800;
-            letter-spacing: 1px;
-            margin-bottom: 4px;
-        }
-
-        .subtitle {
-            font-size: 0.92rem;
-            color: var(--text-muted);
-        }
-
-        /* 模式切換頁籤 */
-        .tabs {
-            display: flex;
-            background: #F2E2D2;
-            padding: 5px;
-            border-radius: 30px;
-            width: 100%;
-            max-width: 420px;
-            margin-bottom: 22px;
-            box-shadow: inset 0 2px 5px rgba(0,0,0,0.06);
-        }
-
-        .tab-btn {
-            flex: 1;
-            padding: 10px 0;
-            border: none;
-            background: transparent;
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            font-weight: 700;
-            border-radius: 25px;
-            cursor: pointer;
-            transition: all 0.25s ease;
-        }
-
-        .tab-btn.active {
-            background: var(--card-bg);
-            color: var(--primary-orange);
-            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
-        }
-
-        /* 主內容容器 */
-        .card {
-            background: var(--card-bg);
-            border-radius: 24px;
-            padding: 24px 20px;
-            width: 100%;
-            max-width: 460px;
-            box-shadow: var(--shadow);
-            border: 1px solid #F0DFCF;
-            position: relative;
-        }
-
-        .panel {
-            display: none;
-            animation: fadeIn 0.35s ease;
-        }
-
-        .panel.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* === 轉盤區 === */
-        .filter-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
             justify-content: center;
-            margin-bottom: 18px;
+            overflow-x: hidden;
+            padding: 12px;
         }
 
-        .filter-chip {
-            border: 1.5px solid #E5CEB8;
-            background: var(--bg-cream);
-            color: var(--text-muted);
-            padding: 5px 12px;
-            border-radius: 18px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .filter-chip.active {
-            background: var(--primary-orange);
-            border-color: var(--primary-orange);
-            color: #FFF;
-        }
-
-        .wheel-container {
-            position: relative;
-            width: 300px;
-            height: 300px;
-            margin: 0 auto 22px;
-            max-width: 100%;
-        }
-
-        /* 指標 */
-        .wheel-pointer {
-            position: absolute;
-            top: -14px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0;
-            height: 0;
-            border-left: 14px solid transparent;
-            border-right: 14px solid transparent;
-            border-top: 26px solid var(--primary-dark);
-            z-index: 10;
-            filter: drop-shadow(0 3px 3px rgba(0,0,0,0.25));
-        }
-
-        .wheel-canvas {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            border: 6px solid var(--gold);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-            display: block;
-        }
-
-        .wheel-center {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 58px;
-            height: 58px;
-            background: var(--primary-dark);
-            border: 4px solid var(--gold-light);
-            border-radius: 50%;
-            color: #FFF;
-            font-weight: 800;
-            font-size: 0.9rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
-            z-index: 5;
-            user-select: none;
-            transition: transform 0.15s;
-        }
-
-        .wheel-center:active {
-            transform: translate(-50%, -50%) scale(0.92);
-        }
-
-        .primary-btn {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 16px;
-            background: linear-gradient(135deg, var(--primary-orange), var(--primary-dark));
-            color: #FFF;
-            font-size: 1.05rem;
-            font-weight: 800;
+        .font-cyber {
+            font-family: 'Orbitron', sans-serif;
             letter-spacing: 1px;
-            cursor: pointer;
-            box-shadow: 0 6px 15px rgba(217, 83, 47, 0.35);
-            transition: transform 0.15s, box-shadow 0.15s, opacity 0.2s;
         }
 
-        .primary-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 18px rgba(217, 83, 47, 0.4);
-        }
-
-        .primary-btn:active {
-            transform: translateY(1px);
-        }
-
-        .primary-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        /* === 心理測驗區 === */
-        .quiz-progress {
-            display: flex;
-            gap: 6px;
-            margin-bottom: 18px;
-        }
-
-        .progress-dot {
-            flex: 1;
-            height: 6px;
-            border-radius: 4px;
-            background: #EFE0D1;
-            transition: background 0.3s;
-        }
-
-        .progress-dot.done {
-            background: var(--primary-orange);
-        }
-
-        .quiz-question {
-            font-size: 1.2rem;
-            font-weight: 800;
-            color: var(--text-dark);
-            margin-bottom: 16px;
-            text-align: center;
-            line-height: 1.4;
-        }
-
-        .quiz-options {
+        /* =========================================
+           2. 頂部標題與控制列
+           ========================================= */
+        .game-wrapper {
+            width: 100%;
+            max-width: 520px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
-        }
-
-        .quiz-option {
-            border: 2px solid #EFE0D1;
-            background: var(--bg-cream);
-            border-radius: 16px;
-            padding: 14px 16px;
-            text-align: left;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            transition: all 0.2s ease;
-        }
-
-        .quiz-option:hover {
-            border-color: var(--primary-orange);
-            background: #FFF;
-            transform: translateX(4px);
-        }
-
-        .quiz-emoji {
-            font-size: 1.6rem;
-            flex-shrink: 0;
-        }
-
-        .quiz-text {
-            font-size: 0.98rem;
-            font-weight: 700;
-            color: var(--text-dark);
-        }
-
-        .quiz-sub {
-            display: block;
-            font-size: 0.8rem;
-            font-weight: 400;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        /* === 店家資訊頁尾 === */
-        .store-info {
-            margin-top: 24px;
-            text-align: center;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            line-height: 1.6;
-            max-width: 460px;
-        }
-
-        /* === 結果彈窗 Modal === */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(45, 25, 18, 0.65);
-            backdrop-filter: blur(4px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            z-index: 100;
-        }
-
-        .modal-backdrop.open {
-            display: flex;
-            animation: fadeIn 0.25s ease;
-        }
-
-        .modal-box {
-            background: #FFF;
-            border-radius: 26px;
-            padding: 28px 24px;
-            width: 100%;
-            max-width: 360px;
-            text-align: center;
-            box-shadow: 0 20px 45px rgba(0,0,0,0.28);
-            border: 3px solid var(--gold);
+            gap: 14px;
             position: relative;
-            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 2;
         }
 
-        @keyframes popIn {
-            from { transform: scale(0.75); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-        }
-
-        .result-tag {
-            display: inline-block;
-            background: var(--gold-light);
-            color: var(--primary-dark);
-            font-size: 0.78rem;
-            font-weight: 800;
-            padding: 4px 12px;
-            border-radius: 14px;
-            margin-bottom: 10px;
-        }
-
-        .result-emoji {
-            font-size: 3.4rem;
-            margin: 6px 0;
-        }
-
-        .result-name {
-            font-size: 1.55rem;
-            font-weight: 900;
-            color: var(--primary-dark);
-            margin-bottom: 6px;
-        }
-
-        .result-price {
-            display: inline-block;
-            font-size: 1.2rem;
-            font-weight: 800;
-            color: var(--primary-orange);
-            background: #FFF1EB;
-            padding: 4px 16px;
-            border-radius: 20px;
-            margin-bottom: 10px;
-        }
-
-        .result-soup {
-            display: block;
-            font-size: 0.88rem;
-            font-weight: 700;
-            color: var(--primary-dark);
-            background: var(--gold-light);
-            border: 1px dashed var(--gold);
-            padding: 6px 12px;
-            border-radius: 12px;
-            margin-bottom: 12px;
-        }
-
-        .result-desc {
-            font-size: 0.92rem;
-            color: var(--text-muted);
-            line-height: 1.55;
-            margin-bottom: 14px;
-        }
-
-        /* 訂餐表單樣式 */
-        .order-form {
-            text-align: left;
-            background: var(--bg-cream);
-            padding: 12px;
-            border-radius: 14px;
-            margin-bottom: 16px;
-            border: 1px solid #EFE0D1;
-        }
-
-        .form-group {
-            margin-bottom: 8px;
-        }
-
-        .form-group:last-child {
-            margin-bottom: 0;
-        }
-
-        .form-group input {
-            width: 100%;
-            padding: 9px 12px;
-            border: 1.5px solid #E5CEB8;
-            border-radius: 10px;
-            font-size: 0.9rem;
-            background: #FFF;
-            color: var(--text-dark);
-            outline: none;
-            transition: border-color 0.2s;
-        }
-
-        .form-group input:focus {
-            border-color: var(--primary-orange);
-        }
-
-        .order-status {
-            font-size: 0.85rem;
-            font-weight: 700;
-            margin-bottom: 10px;
-            min-height: 1.2em;
-        }
-
-        .order-status.success {
-            color: #2E7D32;
-        }
-
-        .order-status.error {
-            color: #C62828;
-        }
-
-        .modal-actions {
+        header {
             display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #181a27 0%, #0d0e15 100%);
+            border: 1px solid var(--msi-border);
+            border-left: 4px solid var(--msi-red);
+            padding: 12px 16px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6), 0 0 15px rgba(255, 0, 43, 0.15);
+        }
+
+        .brand-title {
+            display: flex;
+            align-items: center;
             gap: 10px;
         }
 
-        .secondary-btn {
-            flex: 1;
-            padding: 12px;
-            border: 2px solid #E5CEB8;
-            background: #FFF;
-            color: var(--text-dark);
-            border-radius: 14px;
-            font-size: 0.95rem;
-            font-weight: 700;
+        .dragon-badge {
+            width: 36px;
+            height: 36px;
+            background: var(--msi-red);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 12px var(--msi-red-glow);
+        }
+
+        .brand-title h1 {
+            font-size: 1.15rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #fff, #ffccd5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: #1e2130;
+            border: 1px solid var(--msi-border);
+            color: var(--text-main);
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: all 0.2s ease;
         }
 
-        .secondary-btn:hover {
-            background: var(--bg-cream);
+        .icon-btn:hover {
+            border-color: var(--msi-red);
+            background: rgba(255, 0, 43, 0.15);
+            transform: translateY(-2px);
         }
 
-        .modal-actions .primary-btn {
-            flex: 1.4;
-            padding: 12px;
-            font-size: 0.95rem;
+        /* =========================================
+           3. 數據儀表板 (分數 / 步數 / 最高紀錄)
+           ========================================= */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
         }
 
-        /* 彩帶動畫 */
-        .confetti {
-            position: fixed;
-            width: 10px;
-            height: 10px;
-            border-radius: 2px;
-            top: -12px;
-            z-index: 120;
+        .stat-card {
+            background: var(--msi-panel);
+            border: 1px solid var(--msi-border);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--msi-red), transparent);
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .stat-value.highlight {
+            color: var(--msi-cyan);
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+        }
+
+        .stat-value.danger {
+            color: var(--msi-red);
+            animation: pulseText 0.8s infinite alternate;
+        }
+
+        @keyframes pulseText {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); text-shadow: 0 0 12px var(--msi-red); }
+        }
+
+        /* =========================================
+           4. 遊戲主棋盤與特效畫布
+           ========================================= */
+        .board-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: #0d0f17;
+            border: 2px solid #2c3147;
+            border-radius: 16px;
+            padding: 8px;
+            box-shadow: 
+                0 15px 35px rgba(0, 0, 0, 0.8),
+                inset 0 0 20px rgba(255, 0, 43, 0.15);
+            overflow: hidden;
+        }
+
+        /* 霓虹RGB流光邊框效果 */
+        .board-container::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 16px;
+            padding: 2px;
+            background: linear-gradient(45deg, var(--msi-red), var(--msi-purple), var(--msi-cyan), var(--msi-red));
+            background-size: 300% 300%;
+            animation: rgbFlow 6s ease infinite;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
             pointer-events: none;
-            animation: fall 2.6s linear forwards;
         }
 
-        @keyframes fall {
-            to {
-                transform: translateY(105vh) rotate(720deg);
-                opacity: 0;
-            }
+        @keyframes rgbFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .grid-board {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            grid-template-rows: repeat(7, 1fr);
+            gap: 5px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .tile {
+            background: linear-gradient(145deg, #1b1f2e, #121520);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s, border-color 0.2s;
+            padding: 4px;
+            touch-action: none;
+        }
+
+        .tile:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            background: linear-gradient(145deg, #24293d, #161926);
+        }
+
+        .tile.selected {
+            border: 2px solid var(--msi-cyan);
+            box-shadow: 0 0 16px rgba(0, 243, 255, 0.7), inset 0 0 10px rgba(0, 243, 255, 0.3);
+            transform: scale(1.08);
+            z-index: 10;
+        }
+
+        .tile.matched {
+            animation: popOut 0.32s forwards ease-out;
+        }
+
+        .tile.drop-in {
+            animation: dropDown 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        @keyframes popOut {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.25); filter: brightness(2); }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        @keyframes dropDown {
+            0% { transform: translateY(-45px) scale(0.8); opacity: 0.3; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .tile svg {
+            width: 68%;
+            height: 68%;
+            filter: drop-shadow(0 3px 5px rgba(0,0,0,0.6));
+            pointer-events: none;
+        }
+
+        .tile-tag {
+            font-size: 0.52rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            margin-top: 2px;
+            opacity: 0.85;
+            pointer-events: none;
+        }
+
+        /* 特效層 Canvas 與浮動文字 */
+        #fxCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .floating-score {
+            position: absolute;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1.25rem;
+            color: var(--msi-gold);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8), 0 2px 4px #000;
+            pointer-events: none;
+            z-index: 25;
+            animation: floatUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translate(-50%, 0) scale(0.7); opacity: 1; }
+            100% { transform: translate(-50%, -55px) scale(1.2); opacity: 0; }
+        }
+
+        .shake-board {
+            animation: screenShake 0.3s ease-in-out;
+        }
+
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-5px, 4px); }
+            40% { transform: translate(5px, -4px); }
+            60% { transform: translate(-4px, -2px); }
+            80% { transform: translate(4px, 2px); }
+        }
+
+        /* =========================================
+           5. 底部按鈕列
+           ========================================= */
+        .controls-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-cyber {
+            background: linear-gradient(135deg, #212536 0%, #151824 100%);
+            border: 1px solid var(--msi-border);
+            color: #fff;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-cyber:hover {
+            border-color: var(--msi-cyan);
+            box-shadow: 0 0 12px rgba(0, 243, 255, 0.25);
+        }
+
+        .btn-cyber.primary {
+            background: linear-gradient(135deg, #ff002b 0%, #b3001e 100%);
+            border-color: #ff4d6d;
+            box-shadow: 0 4px 15px rgba(255, 0, 43, 0.4);
+        }
+
+        .btn-cyber.primary:hover {
+            filter: brightness(1.15);
+            transform: translateY(-2px);
+        }
+
+        /* =========================================
+           6. 彈窗系統 (遊戲說明 / 結算與成就圖卡)
+           ========================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 6, 10, 0.85);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-backdrop.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-box {
+            background: linear-gradient(160deg, #171a26 0%, #0d0f17 100%);
+            border: 1px solid #333952;
+            border-top: 3px solid var(--msi-red);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 440px;
+            padding: 22px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+            position: relative;
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+        }
+
+        .modal-title {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close-btn:hover { color: #fff; }
+
+        /* 說明列表 */
+        .guide-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        .guide-item {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 10px 12px;
+            border-radius: 8px;
+            border-left: 3px solid var(--msi-cyan);
+        }
+
+        .laptop-legend {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .legend-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #131622;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        /* 成就圖卡預覽區 */
+        .share-card-preview {
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid var(--msi-red);
+            box-shadow: 0 10px 25px rgba(255, 0, 43, 0.3);
+            margin-bottom: 14px;
+            background: #090a0f;
+        }
+
+        .share-card-preview img {
+            width: 100%;
+            display: block;
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: var(--msi-cyan);
+            color: #000;
+            font-weight: 800;
+            padding: 10px 20px;
+            border-radius: 30px;
+            box-shadow: 0 5px 20px rgba(0, 243, 255, 0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            z-index: 200;
+            font-size: 0.9rem;
+        }
+
+        .toast-msg.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 排行榜與成績上傳樣式 */
+        .score-submit-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .submit-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .player-input {
+            flex: 1;
+            background: #0b0d14;
+            border: 1px solid var(--msi-border);
+            color: #fff;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .player-input:focus {
+            border-color: var(--msi-cyan);
+            box-shadow: 0 0 8px rgba(0, 243, 255, 0.3);
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.84rem;
+            margin-top: 6px;
+        }
+
+        .leaderboard-table th,
+        .leaderboard-table td {
+            padding: 9px 8px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .leaderboard-table th {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            font-weight: 900;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .rank-1 { background: rgba(255, 215, 0, 0.25); color: var(--msi-gold); border: 1px solid var(--msi-gold); }
+        .rank-2 { background: rgba(203, 213, 225, 0.2); color: #e2e8f0; border: 1px solid #cbd5e1; }
+        .rank-3 { background: rgba(217, 119, 6, 0.25); color: #f59e0b; border: 1px solid #f59e0b; }
+
+        .lb-status {
+            text-align: center;
+            padding: 18px 10px;
+            color: var(--text-muted);
+            font-size: 0.86rem;
         }
     </style>
 </head>
 <body>
 
-    <header>
-        <span class="brand-badge">健康養生鍋</span>
-        <h1>梁季・今晚吃哪鍋？</h1>
-        <p class="subtitle">選擇障礙救星！轉出或測出你的命定小火鍋</p>
-    </header>
+    <div class="game-wrapper">
+        <!-- 頂部標題欄 -->
+        <header>
+            <div class="brand-title">
+                <div class="dragon-badge">
+                    <!-- 龍盾徽章 SVG -->
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+                        <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+                        <path d="M12 8l-3 4 3 4 3-4-3-4z" fill="#fff"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-cyber">MSI LUCKY MATCH</h1>
+                    <div style="font-size: 0.72rem; color: var(--text-muted);">微星阿龍電競消消樂</div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" id="btnSound" title="切換音效">
+                    <svg id="iconSoundOn" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    </svg>
+                    <svg id="iconSoundOff" style="display:none; color:var(--msi-red);" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                </button>
+                <button class="icon-btn" id="btnHelp" title="遊戲說明">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                </button>
+                <button class="icon-btn" id="btnLeaderboard" title="龍魂排行榜">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                        <path d="M4 22h16"></path>
+                        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
 
-    <!-- 模式切換 -->
-    <div class="tabs">
-        <button class="tab-btn active" data-tab="wheel">🎡 命運轉盤</button>
-        <button class="tab-btn" data-tab="quiz">🔮 靈魂小測驗</button>
-        <button class="tab-btn" data-tab="group">🛒 團購</button>
+        <!-- 數據儀表板 -->
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-label">當前戰力 (SCORE)</div>
+                <div class="stat-value highlight font-cyber" id="scoreVal">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">剩餘步數 (MOVES)</div>
+                <div class="stat-value font-cyber" id="movesVal">20</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">最高紀錄 (BEST)</div>
+                <div class="stat-value font-cyber" id="bestVal">0</div>
+            </div>
+        </div>
+
+        <!-- 遊戲棋盤區 -->
+        <div class="board-container" id="boardContainer">
+            <div class="grid-board" id="gridBoard"></div>
+            <canvas id="fxCanvas"></canvas>
+        </div>
+
+        <!-- 底部功能列 -->
+        <div class="controls-bar">
+            <button class="btn-cyber" id="btnRestart">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+                重新超頻開局
+            </button>
+            <button class="btn-cyber primary" id="btnOpenShare">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+                成就圖卡分享
+            </button>
+        </div>
     </div>
 
-    <main class="card">
-        <!-- 面板 1：命運轉盤 -->
-        <section id="wheel-panel" class="panel active">
-            <div class="filter-row" id="filter-row">
-                <button class="filter-chip active" data-filter="all">全部鍋物 (20)</button>
-                <button class="filter-chip" data-filter="seafood">海鮮類</button>
-                <button class="filter-chip" data-filter="meat">肉品類</button>
-                <button class="filter-chip" data-filter="intestine">腸旺類</button>
-                <button class="filter-chip" data-filter="veg">素食類</button>
-                <button class="filter-chip" data-filter="budget">120內超值</button>
-            </div>
-
-            <div class="wheel-container">
-                <div class="wheel-pointer"></div>
-                <canvas id="wheelCanvas" class="wheel-canvas" width="600" height="600"></canvas>
-                <div class="wheel-center" id="wheelCenterBtn">開轉</div>
-            </div>
-
-            <button class="primary-btn" id="spinBtn">開始決定今晚這鍋！</button>
-        </section>
-
-        <!-- 面板 2：心理測驗 -->
-        <section id="quiz-panel" class="panel">
-            <div class="quiz-progress" id="quizProgress"></div>
-            <div class="quiz-question" id="quizQuestion"></div>
-            <div class="quiz-options" id="quizOptions"></div>
-        </section>
-
-        <!-- 面板 3：團購 -->
-        <section id="group-panel" class="panel">
-            <h2 class="quiz-question">🛒 梁季・多人團購</h2>
-            <p class="subtitle" style="text-align:center; margin-bottom:18px;">滿 5 鍋即可外送！歡迎揪團訂購。</p>
-            <button class="primary-btn" onclick="alert('團購表單功能準備中，歡迎直接來電 (02) 8259-6428 訂購！')">我要發起團購</button>
-        </section>
-    </main>
-
-    <footer class="store-info">
-        <strong>梁季 健康養生小火鍋（旗艦總店）</strong>｜5 鍋以上外送・冷熱飲免費暢飲<br>
-        低消 100 元（單點可抵低消）｜電話：(02) 8259-6428｜傳真：(02) 2255-9199<br>
-        地址：新北市板橋區文化路一段 188 巷 20 號<br>
-        營業時間：週一至五 11:00-14:00 / 17:00-21:00；週六日 11:00-21:00（每週三店休）
-    </footer>
-
-    <!-- 結果彈窗 -->
-    <div class="modal-backdrop" id="resultModal">
+        <!-- 遊戲說明彈窗 -->
+    <div class="modal-backdrop" id="helpModal">
         <div class="modal-box">
-            <span class="result-tag" id="resultTag">命定推薦</span>
-            <div class="result-emoji" id="resultEmoji">🍲</div>
-            <h2 class="result-name" id="resultName">綜合A肉品鍋</h2>
-            <div class="result-price" id="resultPrice">150 元</div>
-            <div class="result-soup" id="resultSoup"></div>
-            <p class="result-desc" id="resultDesc"></p>
-
-            <!-- 訂餐表單 -->
-            <form class="order-form" id="orderForm">
-                <div class="form-group">
-                    <input type="text" id="customerName" placeholder="您的稱呼（必填）" required>
+            <div class="modal-header">
+                <div class="modal-title">
+                    <span style="color:var(--msi-red);">🐉</span> 微星阿龍消消樂 - 說明
                 </div>
-                <div class="form-group">
-                    <input type="tel" id="customerPhone" placeholder="聯絡電話（必填）" required>
+                <button class="close-btn" data-close="helpModal">&times;</button>
+            </div>
+            <div class="guide-list">
+                <div class="guide-item">
+                    <strong>🎮 操作方式：</strong><br>
+                    點擊或滑動相鄰的兩隻 <b>MSI 電競阿龍 (Lucky)</b> 進行交換，只要橫向或縱向連成 <b>3 隻以上</b> 相同造型即可觸發 RGB 粒子消除！
                 </div>
-                <div class="form-group">
-                    <input type="text" id="orderNote" placeholder="備註（例如：豬/牛/羊、辣度）">
+                <div class="guide-item" style="border-left-color: var(--msi-gold);">
+                    <strong>🔥 連鎖超頻 (COMBO)：</strong><br>
+                    一次消除 4 隻或 5 隻小龍，或是觸發連續掉落連鎖，將獲得額外 <b>超頻倍率加分</b> 與震動視覺特效！
                 </div>
-            </form>
-            <div class="order-status" id="orderStatus"></div>
-
-            <div class="modal-actions">
-                <button class="secondary-btn" id="closeModalBtn">再選一次</button>
-                <button class="primary-btn" id="confirmBtn">送出這鍋訂單！</button>
+                <div>
+                    <strong style="color:#fff; font-size:0.85rem;">🐉 登場電競小龍軍團：</strong>
+                    <div class="laptop-legend" id="legendContainer"></div>
+                </div>
+                <button class="btn-cyber primary" style="margin-top:8px;" data-close="helpModal">與阿龍一起極限超頻！</button>
             </div>
         </div>
     </div>
 
+    <!-- 結算與一鍵分享成就圖卡彈窗 -->
+    <div class="modal-backdrop" id="shareModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <span style="color:var(--msi-gold);">🏆</span> 龍魂電競成就圖卡
+                </div>
+                <button class="close-btn" data-close="shareModal">&times;</button>
+            </div>
+            
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px; text-align:center;">
+                已為您即時生成專屬電競戰績圖卡，可一鍵下載或分享炫耀！
+            </p>
+
+            <!-- 隱藏用來繪製圖卡的 Canvas -->
+            <canvas id="cardCanvas" width="600" height="360" style="display:none;"></canvas>
+            
+            <!-- 顯示生成的圖卡圖片 -->
+            <div class="share-card-preview">
+                <img id="generatedCardImg" alt="MSI 成就圖卡">
+            </div>
+
+            <div class="controls-bar">
+                <button class="btn-cyber" id="btnDownloadCard">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    儲存圖卡
+                </button>
+                <button class="btn-cyber primary" id="btnNativeShare">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                    </svg>
+                    一鍵分享戰績
+                </button>
+            </div>
+            <button class="btn-cyber" id="btnPlayAgainFromModal" style="width:100%; margin-top:10px; border-color:var(--msi-red);">
+                再戰一局 (RESTART)
+            </button>
+        </div>
+    </div>
+
+    <!-- 龍魂排行榜與成績寫入彈窗 -->
+    <div class="modal-backdrop" id="leaderboardModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <span style="color:var(--msi-cyan);">🏆</span> MSI 龍魂全球排行榜
+                </div>
+                <button class="close-btn" data-close="leaderboardModal">&times;</button>
+            </div>
+
+            <!-- 成績寫入區 -->
+            <div class="score-submit-box">
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem;">
+                    <span style="color:var(--text-muted);">目前結算戰力：<strong id="submitScorePreview" style="color:var(--msi-cyan);">0</strong> 分</span>
+                    <span id="submitRankPreview" style="color:var(--msi-gold); font-size:0.76rem;"></span>
+                </div>
+                <div class="submit-row">
+                    <input type="text" id="playerNameInput" class="player-input" maxlength="16" placeholder="輸入電競暱稱（例：LuckyDragon）">
+                    <button class="btn-cyber primary" id="btnSubmitScore" style="padding:9px 14px; white-space:nowrap;">
+                        上傳成績
+                    </button>
+                </div>
+                <div id="gasConfigHint" style="font-size:0.72rem; color:#94a3b8; display:none;">
+                    尚未設定 GAS 網址：目前為本機模擬排行榜模式（填入 <code>GAS_WEB_APP_URL</code> 後將即時寫入 Google 試算表）。
+                </div>
+            </div>
+
+            <!-- 排行榜表格區 -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:0.82rem; color:#cbd5e1; font-weight:700;">TOP 10 龍魂榜單</span>
+                <button class="icon-btn" id="btnRefreshLeaderboard" title="重新整理榜單" style="width:30px; height:30px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <polyline points="23 4 23 10 17 10"></polyline>
+                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="leaderboardContent" class="lb-status">載入排行榜中...</div>
+        </div>
+    </div>
+
+    <!-- 提示訊息 Toast -->
+    <div class="toast-msg" id="toastMsg">已複製戰績文字！</div>
+
     <script>
-        // 請替換為您部署完成的 Google Apps Script 網頁應用程式網址
-        const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxKU9Ltrfm4Fy2sGoNODUx1CuEEChLu_srtZnbYd-BcsoQSK7T7L9XT_L6ReRER5Wk/exec';
+        /* =========================================================================
+           0. Google Apps Script (GAS) 排行榜設定
+           ========================================================================= */
+        // 已綁定您部署的 GAS 網頁應用程式網址
+        const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzvshy3zZGoFV6iRU_EsWfEjcfp_q5cyacfAHdAfoRisozFsPKoWy-pkFhXGm4MXV1o/exec';
 
-        // 依據最新菜單整理的 20 款鍋物資料
-        const HOTPOTS = [
-            // 海鮮類
-            { id: 'changchun', name: '長春養生鍋', shortName: '長春養生鍋', price: 310, emoji: '🌿', tags: ['seafood', 'tonic'], color: '#D9532F', desc: '鮮蝦、蛤蜊、魚片、蕈菇類、五色時蔬，店長重磅推薦！' },
-            { id: 'seafood_premium', name: '海鮮極品鍋', shortName: '海鮮極品鍋', price: 250, emoji: '🦐', tags: ['seafood'], color: '#E6A23C', desc: '鮮蝦、魚片、蛤蜊、花枝、鮑魚片、火鍋料、時節蔬菜。' },
-            { id: 'seafood_assorted', name: '海鮮總匯鍋', shortName: '海鮮總匯鍋', price: 230, emoji: '🐟', tags: ['seafood'], color: '#F2994A', desc: '鮮蝦、魚片、蛤蜊、火鍋料，海味一次滿足！' },
-            { id: 'seafood_noodle', name: '海鮮燉麵', shortName: '海鮮燉麵', price: 190, emoji: '🍜', tags: ['seafood'], color: '#EB7D34', desc: '鮮蝦、蛤蜊、花枝、火鍋料、拉麵（無附白飯冬粉）。' },
-            { id: 'shrimp', name: '鮮蝦鍋', shortName: '鮮蝦鍋', price: 160, emoji: '🍤', tags: ['seafood'], color: '#E07A5F', desc: '鮮蝦、火鍋料、高麗菜，Q彈鮮甜好滋味。' },
-            { id: 'clam', name: '蛤蜊鍋', shortName: '蛤蜊鍋', price: 160, emoji: '🐚', tags: ['seafood'], color: '#3D5A80', desc: '蛤蜊、火鍋料、高麗菜，湯頭鮮美回甘。' },
-            { id: 'fish', name: '魚片鍋', shortName: '魚片鍋', price: 160, emoji: '🐠', tags: ['seafood'], color: '#457B9D', desc: '魚片、火鍋料、高麗菜，軟嫩清爽無負擔。' },
-            // 肉品類（豬/牛/羊 擇一）
-            { id: 'combo_a', name: '綜合A肉品鍋', shortName: '綜合A肉品', price: 150, emoji: '🥩', tags: ['meat', 'intestine'], color: '#C84B31', desc: '臭豆腐、鴨血、大腸、肉品（豬/牛/羊擇一）、高麗菜。' },
-            { id: 'combo_b', name: '綜合B肉品鍋', shortName: '綜合B肉品', price: 150, emoji: '🥓', tags: ['meat'], color: '#DF711B', desc: '火鍋料、肉品（豬/牛/羊擇一）、高麗菜。' },
-            { id: 'tofu_duck_meat', name: '豆腐鴨血肉品鍋', shortName: '豆腐鴨血肉', price: 120, emoji: '🥘', tags: ['meat', 'budget'], color: '#BA494B', desc: '臭豆腐、鴨血、肉品（豬/牛/羊擇一）、高麗菜。' },
-            { id: 'tofu_meat', name: '豆腐肉品鍋', shortName: '豆腐肉品鍋', price: 120, emoji: '🍲', tags: ['meat', 'budget'], color: '#B56576', desc: '臭豆腐、肉品（豬/牛/羊擇一）、高麗菜。' },
-            { id: 'duck_meat', name: '鴨血肉品鍋', shortName: '鴨血肉品鍋', price: 120, emoji: '🌶️', tags: ['meat', 'budget'], color: '#9E2A2B', desc: '鴨血、肉品（豬/牛/羊擇一）、高麗菜。' },
-            { id: 'meat', name: '肉品鍋', shortName: '肉品鍋', price: 100, emoji: '🍖', tags: ['meat', 'budget'], color: '#A8321A', desc: '肉品（豬/牛/羊擇一）、高麗菜，百元超值首選！' },
-            // 腸旺類
-            { id: 'wugeng', name: '五更腸旺', shortName: '五更腸旺', price: 135, emoji: '🔥', tags: ['intestine', 'spicy'], color: '#8C1C13', desc: '臭豆腐、鴨血、大腸、高麗菜，經典香辣超下飯。' },
-            { id: 'tofu_intestine', name: '豆腐腸旺鍋', shortName: '豆腐腸旺鍋', price: 115, emoji: '🌶️', tags: ['intestine', 'budget'], color: '#BF4342', desc: '臭豆腐、大腸、高麗菜。' },
-            { id: 'duck_intestine', name: '鴨血腸旺鍋', shortName: '鴨血腸旺鍋', price: 115, emoji: '🍲', tags: ['intestine', 'budget'], color: '#A4161A', desc: '鴨血、大腸、高麗菜。' },
-            { id: 'tofu_duck', name: '豆腐鴨血鍋', shortName: '豆腐鴨血鍋', price: 100, emoji: '🥘', tags: ['intestine', 'budget'], color: '#6D2E46', desc: '臭豆腐、鴨血、高麗菜，百元銅板價！' },
-            // 素食類
-            { id: 'five_veg', name: '五行蔬菜鍋', shortName: '五行蔬菜鍋', price: 200, emoji: '🥦', tags: ['veg', 'tonic'], color: '#6A994E', desc: '蕈菇類、五色時蔬、高麗菜，營養滿分。' },
-            { id: 'veg', name: '素食鍋', shortName: '素食鍋', price: 135, emoji: '🥬', tags: ['veg'], color: '#528265', desc: '素食火鍋料、臭豆腐、高麗菜。' },
-            { id: 'tofu_only', name: '豆腐鍋', shortName: '豆腐鍋', price: 100, emoji: '⬜', tags: ['veg', 'budget'], color: '#84A98C', desc: '臭豆腐、高麗菜，簡單清爽百元價。' }
-        ];
-
-        // 湯底加價選擇
-        const SOUPS = [
-            { name: '清燉湯底', extra: 0, veg: true },
-            { name: '麻辣（微辣/小辣）', extra: 5, veg: false },
-            { name: '麻辣（中辣）', extra: 10, veg: false },
-            { name: '麻辣（大辣）', extra: 15, veg: false },
-            { name: '番茄湯底', extra: 10, veg: true },
-            { name: '泡菜湯底', extra: 10, veg: false },
-            { name: '沙茶湯底', extra: 10, veg: false },
-            { name: '麻油藥膳', extra: 40, veg: true },
-            { name: '當歸藥膳', extra: 40, veg: true }
-        ];
-
-        // 心理測驗題庫
-        const QUIZ_STEPS = [
-            {
-                question: '今天的天氣或你的心情偏向哪一種？',
-                options: [
-                    { emoji: '🥶', text: '冷冷的／想進補', sub: '喝碗熱呼呼的養生湯', score: { tonic: 3, intestine: 1 } },
-                    { emoji: '😋', text: '餓扁了！想開胃', sub: '香辣重口味、大腸鴨血最過癮', score: { intestine: 3, meat: 1 } },
-                    { emoji: '🍃', text: '想吃清爽無負擔', sub: '鮮甜海味或健康蔬食', score: { veg: 3, seafood: 2 } }
-                ]
-            },
-            {
-                question: '你今天的預算大概落在哪裡呢？',
-                options: [
-                    { emoji: '💰', text: '省錢小資族（$100~$120）', sub: 'CP值越高越好', score: { budget: 3 } },
-                    { emoji: '✨', text: '偶爾犒賞自己（$150 以上）', sub: '想吃得澎湃豪華一點', score: { premium: 3, seafood: 1, tonic: 1 } }
-                ]
-            },
-            {
-                question: '這鍋裡「絕對不能少了」哪種主角？',
-                options: [
-                    { emoji: '🥩', text: '滿滿肉片', sub: '豬、牛、羊任選！', score: { meat: 3 } },
-                    { emoji: '🦐', text: '鮮甜海味', sub: '鮮蝦、蛤蜊、魚片最對味', score: { seafood: 3 } },
-                    { emoji: '🥦', text: '健康蔬食／臭豆腐', sub: '自然清甜最好吃', score: { veg: 3 } }
-                ]
-            }
-        ];
-
-        // === DOM 元素 ===
-        const tabBtns = document.querySelectorAll('.tab-btn');
-        const panels = document.querySelectorAll('.panel');
-        const filterChips = document.querySelectorAll('.filter-chip');
-        const canvas = document.getElementById('wheelCanvas');
-        const ctx = canvas.getContext('2d');
-        const spinBtn = document.getElementById('spinBtn');
-        const wheelCenterBtn = document.getElementById('wheelCenterBtn');
-
-        const resultModal = document.getElementById('resultModal');
-        const resultTag = document.getElementById('resultTag');
-        const resultEmoji = document.getElementById('resultEmoji');
-        const resultName = document.getElementById('resultName');
-        const resultPrice = document.getElementById('resultPrice');
-        const resultSoup = document.getElementById('resultSoup');
-        const resultDesc = document.getElementById('resultDesc');
-        const closeModalBtn = document.getElementById('closeModalBtn');
-        const confirmBtn = document.getElementById('confirmBtn');
-        const orderForm = document.getElementById('orderForm');
-        const orderStatus = document.getElementById('orderStatus');
-        const customerNameInput = document.getElementById('customerName');
-        const customerPhoneInput = document.getElementById('customerPhone');
-        const orderNoteInput = document.getElementById('orderNote');
-
-        // === 狀態管理 ===
-        let currentFilter = 'all';
-        let activeItems = [...HOTPOTS];
-        let currentRotation = 0; // radians
-        let isSpinning = false;
-        let quizIndex = 0;
-        let quizScores = {};
-        let currentOrder = null; // 暫存目前選出的鍋物與湯底資訊
-
-        // 頁籤切換邏輯
-        tabBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                tabBtns.forEach(b => b.classList.remove('active'));
-                panels.forEach(p => p.classList.remove('active'));
-                btn.classList.add('active');
-                const target = btn.dataset.tab;
-                document.getElementById(`${target}-panel`).classList.add('active');
-                if (target === 'quiz') startQuiz();
-            });
-        });
-
-        // 篩選器邏輯
-        filterChips.forEach(chip => {
-            chip.addEventListener('click', () => {
-                if (isSpinning) return;
-                filterChips.forEach(c => c.classList.remove('active'));
-                chip.classList.add('active');
-                currentFilter = chip.dataset.filter;
-                activeItems = currentFilter === 'all'
-                    ? [...HOTPOTS]
-                    : HOTPOTS.filter(item => item.tags.includes(currentFilter));
-                currentRotation = 0;
-                drawWheel();
-            });
-        });
-
-        // === 繪製轉盤 ===
-        function drawWheel() {
-            const size = canvas.width;
-            const center = size / 2;
-            const radius = center - 4;
-            const sliceAngle = (2 * Math.PI) / activeItems.length;
-
-            ctx.clearRect(0, 0, size, size);
-            ctx.save();
-            ctx.translate(center, center);
-            ctx.rotate(currentRotation);
-
-            activeItems.forEach((item, i) => {
-                const startAngle = i * sliceAngle;
-                const endAngle = startAngle + sliceAngle;
-
-                // 繪製扇形
-                ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.arc(0, 0, radius, startAngle, endAngle);
-                ctx.closePath();
-                ctx.fillStyle = item.color;
-                ctx.fill();
-                ctx.strokeStyle = '#FFF8F0';
-                ctx.lineWidth = 4;
-                ctx.stroke();
-
-                // 繪製文字
-                ctx.save();
-                ctx.rotate(startAngle + sliceAngle / 2);
-                ctx.textAlign = 'right';
-                ctx.fillStyle = '#FFFFFF';
-                ctx.font = activeItems.length > 14 ? 'bold 17px "PingFang TC", sans-serif' : (activeItems.length > 8 ? 'bold 21px "PingFang TC", sans-serif' : 'bold 25px "PingFang TC", sans-serif');
-                ctx.shadowColor = 'rgba(0,0,0,0.35)';
-                ctx.shadowBlur = 4;
-                ctx.fillText(item.shortName, radius - 22, 6);
-                ctx.restore();
-            });
-
-            ctx.restore();
-        }
-
-        // === 轉盤旋轉動畫 ===
-        function spinWheel() {
-            if (isSpinning || activeItems.length === 0) return;
-            isSpinning = true;
-            spinBtn.disabled = true;
-            spinBtn.textContent = '香噴噴熬煮中...';
-
-            const extraSpins = 5 + Math.random() * 4; // 5~9 圈
-            const targetRotation = currentRotation + extraSpins * 2 * Math.PI + Math.random() * 2 * Math.PI;
-            const duration = 3800;
-            const startRotation = currentRotation;
-            const startTime = performance.now();
-
-            function animate(now) {
-                const elapsed = now - startTime;
-                const progress = Math.min(elapsed / duration, 1);
-                // easeOutCubic
-                const ease = 1 - Math.pow(1 - progress, 3);
-                currentRotation = startRotation + (targetRotation - startRotation) * ease;
-                drawWheel();
-
-                if (progress < 1) {
-                    requestAnimationFrame(animate);
-                } else {
-                    isSpinning = false;
-                    spinBtn.disabled = false;
-                    spinBtn.textContent = '再轉一次！';
-                    calculateWinner();
+        /* =========================================================================
+           1. 原生 Web Audio 互動音效合成器 (無需外部音檔)
+           ========================================================================= */
+        const sfx = {
+            ctx: null,
+            enabled: true,
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
                 }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            playTone(freq, type = 'sine', duration = 0.15, vol = 0.15, slideTo = null) {
+                if (!this.enabled) return;
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                if (slideTo) {
+                    osc.frequency.exponentialRampToValueAtTime(slideTo, this.ctx.currentTime + duration);
+                }
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            },
+            select() {
+                this.playTone(620, 'triangle', 0.08, 0.12, 880);
+            },
+            swap() {
+                this.playTone(320, 'sine', 0.14, 0.12, 520);
+            },
+            invalid() {
+                this.playTone(180, 'sawtooth', 0.18, 0.1, 110);
+            },
+            match(combo = 1) {
+                const base = 440 * Math.pow(1.12, Math.min(combo, 8));
+                this.playTone(base, 'triangle', 0.22, 0.16, base * 1.5);
+                setTimeout(() => this.playTone(base * 1.25, 'sine', 0.25, 0.14, base * 2), 60);
+            },
+            gameOver() {
+                [523, 659, 784, 1046].forEach((f, idx) => {
+                    setTimeout(() => this.playTone(f, 'triangle', 0.3, 0.15), idx * 110);
+                });
             }
-            requestAnimationFrame(animate);
+        };
+
+        /* =========================================================================
+           2. MSI 電競小龍 (Lucky) 圖鑑資料 (還原圖片經典「指天站姿 + 小翅膀 + msi 肚肚」)
+           ========================================================================= */
+        const LAPTOP_TYPES = [
+            {
+                id: 'titan',
+                name: '經典赤紅龍',
+                tag: 'TITAN',
+                color: '#f20017',
+                darkColor: '#a3000f',
+                wingColor: '#e67e22',
+                glow: 'rgba(255, 0, 43, 0.8)',
+                desc: '正宗微星紅 - 招牌指天勝利阿龍'
+            },
+            {
+                id: 'raider',
+                name: '極光冰藍龍',
+                tag: 'RAIDER',
+                color: '#00d2ff',
+                darkColor: '#0077b6',
+                wingColor: '#ffd166',
+                glow: 'rgba(0, 243, 255, 0.8)',
+                desc: '極光電競版 - 炫彩藍焰阿龍'
+            },
+            {
+                id: 'stealth',
+                name: '榮耀流金龍',
+                tag: 'STEALTH',
+                color: '#ffb703',
+                darkColor: '#b57b00',
+                wingColor: '#fb8500',
+                glow: 'rgba(255, 215, 0, 0.8)',
+                desc: '黑金特仕版 - 閃耀黃金阿龍'
+            },
+            {
+                id: 'vector',
+                name: '賽博幻紫龍',
+                tag: 'VECTOR',
+                color: '#9d4edd',
+                darkColor: '#5a189a',
+                wingColor: '#ff9e00',
+                glow: 'rgba(184, 41, 234, 0.8)',
+                desc: '霓虹超頻版 - 賽博紫光阿龍'
+            },
+            {
+                id: 'cyborg',
+                name: '機甲翡翠龍',
+                tag: 'CYBORG',
+                color: '#00e676',
+                darkColor: '#008c4a',
+                wingColor: '#ffaa00',
+                glow: 'rgba(0, 255, 102, 0.8)',
+                desc: '未來機甲版 - 螢光綠能阿龍'
+            }
+        ];
+
+        function createLaptopSVG(type) {
+            return `
+                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- 背後小翅膀 (橘黃蝙蝠翼造型) -->
+                    <path d="M34 44 C22 39, 12 41, 8 44 C14 48, 16 53, 15 57 C21 55, 25 57, 29 61 Z" fill="${type.wingColor}" stroke="#8c4a08" stroke-width="1.2" stroke-linejoin="round"/>
+                    <path d="M66 44 C78 39, 86 48, 91 58 C84 56, 80 59, 77 64 C73 60, 69 59, 65 59 Z" fill="${type.wingColor}" stroke="#8c4a08" stroke-width="1.2" stroke-linejoin="round"/>
+
+                    <!-- 背後小尾巴 -->
+                    <path d="M46 82 C52 92, 74 91, 82 78 C77 83, 66 84, 58 80 Z" fill="${type.darkColor}"/>
+                    <path d="M77 82 C81 80, 84 77, 85 74 C82 76, 79 78, 76 79 Z" fill="#ffd166"/>
+
+                    <!-- 右手高舉指天「No.1」姿勢 -->
+                    <path d="M35 45 C29 38, 26 32, 26 26 C26 21, 28 19, 29.5 19 C31 19, 31.5 22, 31.5 26 C33 26, 35 28, 35 31 C38 35, 41 39, 43 42 Z" fill="${type.color}" stroke="${type.darkColor}" stroke-width="1.2"/>
+
+                    <!-- 圓滾滾小龍身體與雙腿站姿 -->
+                    <path d="M38 42 C32 48, 28 60, 29 70 C24 74, 21 82, 20 88 L15 91 C14 92, 16 93, 21 93 L34 93 C36 93, 36 90, 35 87 C36 82, 41 80, 49 80 C57 80, 62 82, 63 87 C62 90, 62 93, 64 93 L77 93 C82 93, 84 92, 83 91 L78 88 C77 82, 74 74, 69 70 C70 60, 66 48, 60 42 Z" fill="${type.color}" stroke="${type.darkColor}" stroke-width="1.2" stroke-linejoin="round"/>
+
+                    <!-- 肚子上的經典白色傾斜 msi 字樣 -->
+                    <text x="49" y="67" fill="#ffffff" font-family="'Orbitron', Arial, sans-serif" font-weight="900" font-style="italic" font-size="13.5" text-anchor="middle" letter-spacing="0.5">msi</text>
+
+                    <!-- 左手握拳叉腰自信姿勢 -->
+                    <path d="M62 46 C69 49, 73 54, 71 60 C69 64, 63 64, 60 61 C58 59, 60 55, 63 56 C64 53, 62 51, 59 50 Z" fill="${type.color}" stroke="${type.darkColor}" stroke-width="1.2"/>
+
+                    <!-- 微歪頭可愛小龍頭部 -->
+                    <g transform="rotate(10, 54, 28)">
+                        <!-- 頭頂兩根尖尖龍角 -->
+                        <path d="M47 16 L47 4 C47 2.5, 49.5 2.5, 50 4 L52 16 Z" fill="${type.color}" stroke="${type.darkColor}" stroke-width="1.2"/>
+                        <path d="M59 17 L64 7 C65 5.5, 67 6.5, 66.5 8 L63 19 Z" fill="${type.color}" stroke="${type.darkColor}" stroke-width="1.2"/>
+
+                        <!-- 頭部主輪廓 -->
+                        <ellipse cx="54" cy="28" rx="14.5" ry="13" fill="${type.color}" stroke="${type.darkColor}" stroke-width="1.2"/>
+
+                        <!-- 微笑張開的小嘴巴與尖牙 -->
+                        <path d="M45 31 Q54 38 63 31 Q54 41 45 31 Z" fill="#6b0f1a"/>
+                        <path d="M48 33 Q54 37 60 33 Q54 39 48 33 Z" fill="#d94e5d"/>
+                        <!-- 兩顆可愛小尖牙 -->
+                        <polygon points="48,32 50,32 49,34.5" fill="#ffffff"/>
+                        <polygon points="58,32 60,32 59,34.5" fill="#ffffff"/>
+
+                        <!-- 鼻孔 -->
+                        <circle cx="51.5" cy="26.5" r="0.9" fill="${type.darkColor}"/>
+                        <circle cx="56.5" cy="26.5" r="0.9" fill="${type.darkColor}"/>
+
+                        <!-- 左側大眼睛 -->
+                        <ellipse cx="44" cy="23.5" rx="2.6" ry="3.8" fill="#181920"/>
+                        <circle cx="43.5" cy="22.3" r="1.1" fill="#ffffff"/>
+
+                        <!-- 右側大眼睛 -->
+                        <ellipse cx="63.5" cy="24.5" rx="2.6" ry="3.8" fill="#181920"/>
+                        <circle cx="63" cy="23.3" r="1.1" fill="#ffffff"/>
+                    </g>
+                </svg>
+            `;
         }
 
-        // 計算指標指到的項目（指標在正上方 -90度 / 1.5*PI）
-        function calculateWinner() {
-            const sliceAngle = (2 * Math.PI) / activeItems.length;
-            const normalizedRotation = ((currentRotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-            const pointerAngle = (1.5 * Math.PI - normalizedRotation + 2 * Math.PI) % (2 * Math.PI);
-            const winningIndex = Math.floor(pointerAngle / sliceAngle) % activeItems.length;
-            showResult(activeItems[winningIndex], '🎡 命運轉盤欽點');
-        }
+        /* =========================================================================
+           3. 粒子視覺特效系統 (Canvas Particle Engine)
+           ========================================================================= */
+        class ParticleSystem {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.particles = [];
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+                this.loop();
+            }
 
-        spinBtn.addEventListener('click', spinWheel);
-        wheelCenterBtn.addEventListener('click', spinWheel);
+            resize() {
+                const rect = this.canvas.parentElement.getBoundingClientRect();
+                this.canvas.width = rect.width;
+                this.canvas.height = rect.height;
+            }
 
-        // === 心理測驗邏輯 ===
-        function startQuiz() {
-            quizIndex = 0;
-            quizScores = { tonic: 0, spicy: 0, veg: 0, seafood: 0, meat: 0, budget: 0, premium: 0 };
-            renderQuizStep();
-        }
-
-        function renderQuizStep() {
-            const progressEl = document.getElementById('quizProgress');
-            const questionEl = document.getElementById('quizQuestion');
-            const optionsEl = document.getElementById('quizOptions');
-
-            progressEl.innerHTML = QUIZ_STEPS.map((_, idx) =>
-                `<div class="progress-dot ${idx <= quizIndex ? 'done' : ''}"></div>`
-            ).join('');
-
-            const step = QUIZ_STEPS[quizIndex];
-            questionEl.textContent = `Q${quizIndex + 1}. ${step.question}`;
-            optionsEl.innerHTML = '';
-
-            step.options.forEach(opt => {
-                const btn = document.createElement('button');
-                btn.className = 'quiz-option';
-                btn.innerHTML = `
-                    <span class="quiz-emoji">${opt.emoji}</span>
-                    <div>
-                        <span class="quiz-text">${opt.text}</span>
-                        <span class="quiz-sub">${opt.sub}</span>
-                    </div>
-                `;
-                btn.addEventListener('click', () => {
-                    Object.entries(opt.score).forEach(([k, v]) => {
-                        quizScores[k] = (quizScores[k] || 0) + v;
+            burst(x, y, color, count = 22) {
+                for (let i = 0; i < count; i++) {
+                    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                    const speed = 2.5 + Math.random() * 5.5;
+                    this.particles.push({
+                        x, y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        size: 2.5 + Math.random() * 4,
+                        color: i % 3 === 0 ? '#ffffff' : color,
+                        alpha: 1,
+                        decay: 0.022 + Math.random() * 0.02
                     });
-                    quizIndex++;
-                    if (quizIndex < QUIZ_STEPS.length) {
-                        renderQuizStep();
-                    } else {
-                        finishQuiz();
-                    }
-                });
-                optionsEl.appendChild(btn);
-            });
-        }
-
-        function finishQuiz() {
-            let bestPot = HOTPOTS[0];
-            let bestScore = -1;
-
-            HOTPOTS.forEach(pot => {
-                let s = 0;
-                pot.tags.forEach(t => {
-                    if (quizScores[t]) s += quizScores[t];
-                });
-                if (quizScores.premium > 0 && pot.price >= 160) s += quizScores.premium;
-                if (quizScores.budget > 0 && pot.price <= 140) s += quizScores.budget;
-                // 加入微幅隨機避免永遠同一鍋
-                s += Math.random() * 0.8;
-                if (s > bestScore) {
-                    bestScore = s;
-                    bestPot = pot;
                 }
-            });
+            }
 
-            showResult(bestPot, '🔮 測驗專屬推薦');
-            startQuiz(); // 背景重置方便下次再玩
-        }
+            loop() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const p = this.particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vx *= 0.95;
+                    p.vy *= 0.95;
+                    p.alpha -= p.decay;
 
-        // === 結果彈窗與彩帶 ===
-        function showResult(pot, tagText) {
-            // 依據是否為素食鍋篩選適合的湯底
-            const soupPool = pot.tags.includes('veg') ? SOUPS.filter(s => s.veg) : SOUPS;
-            const pickedSoup = soupPool[Math.floor(Math.random() * soupPool.length)];
-            const totalPrice = pot.price + pickedSoup.extra;
-            const extraText = pickedSoup.extra === 0 ? '原價' : `+${pickedSoup.extra}元`;
+                    if (p.alpha <= 0) {
+                        this.particles.splice(i, 1);
+                        continue;
+                    }
 
-            resultTag.textContent = tagText;
-            resultEmoji.textContent = pot.emoji;
-            resultName.textContent = pot.name;
-            resultPrice.textContent = `原價 ${pot.price} 元（含湯底 ${totalPrice} 元）`;
-            resultSoup.textContent = `推薦搭配：${pickedSoup.name}（${extraText}）`;
-            resultDesc.textContent = pot.desc;
-
-            // 儲存目前訂單資訊，供送出至 Google 試算表使用
-            currentOrder = {
-                potName: pot.name,
-                soupName: pickedSoup.name,
-                basePrice: pot.price,
-                totalPrice: totalPrice
-            };
-
-            // 重置表單狀態
-            orderStatus.textContent = '';
-            orderStatus.className = 'order-status';
-            confirmBtn.disabled = false;
-            confirmBtn.textContent = '送出這鍋訂單！';
-
-            resultModal.classList.add('open');
-            launchConfetti();
-        }
-
-        function launchConfetti() {
-            const colors = ['#D9532F', '#E6A23C', '#6A994E', '#FFF8F0', '#F2994A'];
-            for (let i = 0; i < 36; i++) {
-                const el = document.createElement('div');
-                el.className = 'confetti';
-                el.style.left = `${Math.random() * 100}vw`;
-                el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                el.style.animationDuration = `${1.8 + Math.random() * 1.4}s`;
-                el.style.width = `${7 + Math.random() * 7}px`;
-                el.style.height = `${7 + Math.random() * 7}px`;
-                document.body.appendChild(el);
-                setTimeout(() => el.remove(), 3300);
+                    this.ctx.save();
+                    this.ctx.globalAlpha = p.alpha;
+                    this.ctx.fillStyle = p.color;
+                    this.ctx.shadowBlur = 10;
+                    this.ctx.shadowColor = p.color;
+                    this.ctx.beginPath();
+                    this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    this.ctx.fill();
+                    this.ctx.restore();
+                }
+                requestAnimationFrame(() => this.loop());
             }
         }
 
-        closeModalBtn.addEventListener('click', () => resultModal.classList.remove('open'));
-        confirmBtn.addEventListener('click', async () => {
-            const name = customerNameInput.value.trim();
-            const phone = customerPhoneInput.value.trim();
-            const note = orderNoteInput.value.trim();
+        /* =========================================================================
+           4. 消消樂核心邏輯與狀態管理
+           ========================================================================= */
+        const ROWS = 7;
+        const COLS = 7;
+        const INITIAL_MOVES = 20;
 
-            if (!name || !phone) {
-                orderStatus.textContent = '請填寫稱呼與聯絡電話喔！';
-                orderStatus.className = 'order-status error';
+        let board = [];
+        let score = 0;
+        let moves = INITIAL_MOVES;
+        let bestScore = parseInt(localStorage.getItem('msi_match3_best') || '0', 10);
+        let maxCombo = 1;
+        let totalMatchedLaptops = 0;
+
+        let selectedTile = null;
+        let isProcessing = false;
+        let touchStartPos = null;
+
+        const gridBoardEl = document.getElementById('gridBoard');
+        const boardContainerEl = document.getElementById('boardContainer');
+        const scoreValEl = document.getElementById('scoreVal');
+        const movesValEl = document.getElementById('movesVal');
+        const bestValEl = document.getElementById('bestVal');
+        const fxSystem = new ParticleSystem(document.getElementById('fxCanvas'));
+
+        // 初始化圖鑑說明
+        function initLegend() {
+            const container = document.getElementById('legendContainer');
+            container.innerHTML = LAPTOP_TYPES.map(t => `
+                <div class="legend-chip">
+                    <div style="width:24px; height:24px;">${createLaptopSVG(t)}</div>
+                    <div>
+                        <div style="color:${t.color}; font-weight:800;">${t.name}</div>
+                        <div style="font-size:0.68rem; color:#94a3b8;">${t.desc.split(' - ')[0]}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 建立不產生初始三連的棋盤
+        function initBoard() {
+            board = [];
+            for (let r = 0; r < ROWS; r++) {
+                const row = [];
+                for (let c = 0; c < COLS; c++) {
+                    let validTypes = [...LAPTOP_TYPES];
+                    // 避免左側兩格相同
+                    if (c >= 2 && row[c - 1].id === row[c - 2].id) {
+                        validTypes = validTypes.filter(t => t.id !== row[c - 1].id);
+                    }
+                    // 避免上方兩格相同
+                    if (r >= 2 && board[r - 1][c].id === board[r - 2][c].id) {
+                        validTypes = validTypes.filter(t => t.id !== board[r - 1][c].id);
+                    }
+                    const chosen = validTypes[Math.floor(Math.random() * validTypes.length)];
+                    row.push(chosen);
+                }
+                board.push(row);
+            }
+            renderBoard();
+        }
+
+        function renderBoard(animateDrop = false) {
+            gridBoardEl.innerHTML = '';
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const type = board[r][c];
+                    const tile = document.createElement('div');
+                    tile.className = 'tile' + (animateDrop ? ' drop-in' : '');
+                    tile.dataset.r = r;
+                    tile.dataset.c = c;
+                    if (selectedTile && selectedTile.r === r && selectedTile.c === c) {
+                        tile.classList.add('selected');
+                    }
+
+                    tile.innerHTML = `
+                        ${createLaptopSVG(type)}
+                        <span class="tile-tag font-cyber" style="color:${type.color}">${type.tag}</span>
+                    `;
+
+                    // 點擊與滑動支援
+                    tile.addEventListener('pointerdown', (e) => handlePointerDown(e, r, c));
+                    tile.addEventListener('pointerup', (e) => handlePointerUp(e, r, c));
+                    gridBoardEl.appendChild(tile);
+                }
+            }
+        }
+
+        function updateUI() {
+            scoreValEl.textContent = score.toLocaleString();
+            movesValEl.textContent = moves;
+            if (moves <= 5 && moves > 0) {
+                movesValEl.classList.add('danger');
+            } else {
+                movesValEl.classList.remove('danger');
+            }
+
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem('msi_match3_best', bestScore);
+            }
+            bestValEl.textContent = bestScore.toLocaleString();
+        }
+
+        /* =========================================================================
+           5. 互動控制 (點擊交換 & 手勢滑動交換)
+           ========================================================================= */
+        function handlePointerDown(e, r, c) {
+            if (isProcessing || moves <= 0) return;
+            sfx.init();
+            touchStartPos = { x: e.clientX, y: e.clientY, r, c };
+        }
+
+        function handlePointerUp(e, r, c) {
+            if (isProcessing || moves <= 0 || !touchStartPos) return;
+
+            const dx = e.clientX - touchStartPos.x;
+            const dy = e.clientY - touchStartPos.y;
+            const absX = Math.abs(dx);
+            const absY = Math.abs(dy);
+
+            // 判斷為滑動手勢
+            if (Math.max(absX, absY) > 22) {
+                let targetR = touchStartPos.r;
+                let targetC = touchStartPos.c;
+                if (absX > absY) {
+                    targetC += dx > 0 ? 1 : -1;
+                } else {
+                    targetR += dy > 0 ? 1 : -1;
+                }
+                if (targetR >= 0 && targetR < ROWS && targetC >= 0 && targetC < COLS) {
+                    selectedTile = null;
+                    trySwap(touchStartPos.r, touchStartPos.c, targetR, targetC);
+                }
+                touchStartPos = null;
                 return;
             }
 
-            if (!currentOrder) return;
+            touchStartPos = null;
+            // 判斷為點擊操作
+            if (!selectedTile) {
+                selectedTile = { r, c };
+                sfx.select();
+                renderBoard();
+            } else {
+                if (selectedTile.r === r && selectedTile.c === c) {
+                    selectedTile = null;
+                    renderBoard();
+                } else if (isAdjacent(selectedTile.r, selectedTile.c, r, c)) {
+                    const prev = { ...selectedTile };
+                    selectedTile = null;
+                    trySwap(prev.r, prev.c, r, c);
+                } else {
+                    selectedTile = { r, c };
+                    sfx.select();
+                    renderBoard();
+                }
+            }
+        }
 
-            confirmBtn.disabled = true;
-            confirmBtn.textContent = '訂單送出中...';
-            orderStatus.textContent = '';
+        function isAdjacent(r1, c1, r2, c2) {
+            return Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1;
+        }
 
-            // 對應 GAS Code.gs 的欄位名稱
+        async function trySwap(r1, c1, r2, c2) {
+            isProcessing = true;
+            sfx.swap();
+
+            // 交換資料
+            const temp = board[r1][c1];
+            board[r1][c1] = board[r2][c2];
+            board[r2][c2] = temp;
+            renderBoard();
+
+            await sleep(220);
+
+            const matches = findMatches();
+            if (matches.length > 0) {
+                moves--;
+                updateUI();
+                await processMatches(matches, 1);
+            } else {
+                // 無效交換，換回來
+                sfx.invalid();
+                board[r2][c2] = board[r1][c1];
+                board[r1][c1] = temp;
+                renderBoard();
+                await sleep(200);
+            }
+
+            isProcessing = false;
+
+            // 檢查遊戲是否結束
+            if (moves <= 0) {
+                setTimeout(() => {
+                    sfx.gameOver();
+                    openLeaderboardModal(true);
+                }, 400);
+            }
+        }
+
+        /* =========================================================================
+           6. 消除演算法與連鎖判定
+           ========================================================================= */
+        function findMatches() {
+            const matchedSet = new Set();
+
+            // 橫向掃描
+            for (let r = 0; r < ROWS; r++) {
+                let matchLen = 1;
+                for (let c = 1; c <= COLS; c++) {
+                    if (c < COLS && board[r][c].id === board[r][c - 1].id) {
+                        matchLen++;
+                    } else {
+                        if (matchLen >= 3) {
+                            for (let k = 0; k < matchLen; k++) {
+                                matchedSet.add(`${r},${c - 1 - k}`);
+                            }
+                        }
+                        matchLen = 1;
+                    }
+                }
+            }
+
+            // 縱向掃描
+            for (let c = 0; c < COLS; c++) {
+                let matchLen = 1;
+                for (let r = 1; r <= ROWS; r++) {
+                    if (r < ROWS && board[r][c].id === board[r - 1][c].id) {
+                        matchLen++;
+                    } else {
+                        if (matchLen >= 3) {
+                            for (let k = 0; k < matchLen; k++) {
+                                matchedSet.add(`${r - 1 - k},${c}`);
+                            }
+                        }
+                        matchLen = 1;
+                    }
+                }
+            }
+
+            return Array.from(matchedSet).map(str => {
+                const [r, c] = str.split(',').map(Number);
+                return { r, c };
+            });
+        }
+
+        async function processMatches(matches, combo) {
+            if (combo > maxCombo) maxCombo = combo;
+            totalMatchedLaptops += matches.length;
+
+            sfx.match(combo);
+
+            // 觸發畫面震動（大消除或連鎖時）
+            if (matches.length >= 4 || combo >= 2) {
+                boardContainerEl.classList.remove('shake-board');
+                void boardContainerEl.offsetWidth;
+                boardContainerEl.classList.add('shake-board');
+            }
+
+            // 計算分數與播放粒子特效
+            const pointsEarned = matches.length * 100 * combo + (matches.length > 3 ? (matches.length - 3) * 150 : 0);
+            score += pointsEarned;
+            updateUI();
+
+            const tiles = gridBoardEl.children;
+            let sumX = 0, sumY = 0;
+
+            matches.forEach(({ r, c }) => {
+                const idx = r * COLS + c;
+                const tileEl = tiles[idx];
+                const type = board[r][c];
+                if (tileEl) {
+                    tileEl.classList.add('matched');
+                    const rect = tileEl.getBoundingClientRect();
+                    const parentRect = boardContainerEl.getBoundingClientRect();
+                    const cx = rect.left - parentRect.left + rect.width / 2;
+                    const cy = rect.top - parentRect.top + rect.height / 2;
+                    sumX += cx;
+                    sumY += cy;
+                    fxSystem.burst(cx, cy, type.color, 18);
+                }
+                board[r][c] = null;
+            });
+
+            // 顯示浮動得分與 Combo 標籤
+            showFloatingScore(
+                sumX / matches.length,
+                sumY / matches.length,
+                `+${pointsEarned}${combo > 1 ? ` (${combo}x COMBO!)` : ''}`
+            );
+
+            await sleep(320);
+
+            // 重力掉落補齊
+            for (let c = 0; c < COLS; c++) {
+                let emptySlots = 0;
+                for (let r = ROWS - 1; r >= 0; r--) {
+                    if (board[r][c] === null) {
+                        emptySlots++;
+                    } else if (emptySlots > 0) {
+                        board[r + emptySlots][c] = board[r][c];
+                        board[r][c] = null;
+                    }
+                }
+                // 頂部生成新筆電
+                for (let r = 0; r < emptySlots; r++) {
+                    board[r][c] = LAPTOP_TYPES[Math.floor(Math.random() * LAPTOP_TYPES.length)];
+                }
+            }
+
+            renderBoard(true);
+            await sleep(340);
+
+            // 檢查連鎖消除
+            const nextMatches = findMatches();
+            if (nextMatches.length > 0) {
+                await processMatches(nextMatches, combo + 1);
+            }
+        }
+
+        function showFloatingScore(x, y, text) {
+            const el = document.createElement('div');
+            el.className = 'floating-score';
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            el.textContent = text;
+            boardContainerEl.appendChild(el);
+            setTimeout(() => el.remove(), 900);
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        /* =========================================================================
+           7. 一鍵生成專屬「MSI 龍魂成就圖卡」與分享系統
+           ========================================================================= */
+        function getPlayerRank(pts) {
+            if (pts >= 15000) return { title: '🐉 龍魂至尊超頻王 (TITAN GOD)', color: '#ff002b' };
+            if (pts >= 10000) return { title: '⚡ 極光戰神領航員 (RAIDER PRO)', color: '#00f3ff' };
+            if (pts >= 6000)  return { title: '🔥 狂熱電競玩家 (CYBORG ELITE)', color: '#ffd700' };
+            return { title: '💻 龍魂新銳工程師 (MSI ROOKIE)', color: '#00ff66' };
+        }
+
+        function generateAchievementCard() {
+            const canvas = document.getElementById('cardCanvas');
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+
+            // 1. 背景深色電競漸層
+            const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+            bgGrad.addColorStop(0, '#0d0f18');
+            bgGrad.addColorStop(0.5, '#191426');
+            bgGrad.addColorStop(1, '#090a0f');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, w, h);
+
+            // 2. 網格背景裝飾
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < w; x += 25) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+            }
+            for (let y = 0; y < h; y += 25) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+
+            // 3. 紅色斜切光帶裝飾
+            ctx.fillStyle = 'rgba(255, 0, 43, 0.16)';
+            ctx.beginPath();
+            ctx.moveTo(w - 220, 0);
+            ctx.lineTo(w, 0);
+            ctx.lineTo(w, h);
+            ctx.lineTo(w - 120, h);
+            ctx.closePath();
+            ctx.fill();
+
+            // 4. 外框霓虹線條
+            ctx.strokeStyle = '#ff002b';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(10, 10, w - 20, h - 20);
+
+            // 5. 標題與品牌標誌
+            ctx.fillStyle = '#ff002b';
+            ctx.fillRect(32, 32, 8, 36);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 24px Orbitron, sans-serif';
+            ctx.fillText('MSI LUCKY MATCH-3', 50, 54);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+            ctx.fillText('微星電競小龍消消樂 • 龍魂戰績認證卡', 50, 74);
+
+            // 6. 玩家稱號徽章
+            const rank = getPlayerRank(score);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+            ctx.fillRect(32, 95, w - 64, 42);
+            ctx.fillStyle = rank.color;
+            ctx.font = '900 18px "Noto Sans TC", sans-serif';
+            ctx.fillText(`榮譽頭銜：${rank.title}`, 48, 122);
+
+            // 7. 核心分數大字
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = 'bold 14px Orbitron, sans-serif';
+            ctx.fillText('TOTAL OVERCLOCK SCORE', 32, 172);
+
+            ctx.fillStyle = '#00f3ff';
+            ctx.font = '900 54px Orbitron, sans-serif';
+            ctx.shadowColor = 'rgba(0, 243, 255, 0.6)';
+            ctx.shadowBlur = 15;
+            ctx.fillText(score.toLocaleString(), 32, 226);
+            ctx.shadowBlur = 0;
+
+            // 8. 底部三項數據欄
+            const stats = [
+                { label: '歷史最高紀錄', val: bestScore.toLocaleString(), color: '#ffd700' },
+                { label: '最大超頻連擊', val: `${maxCombo}x COMBO`, color: '#ff002b' },
+                { label: '累計消除小龍', val: `${totalMatchedLaptops} 隻`, color: '#00ff66' }
+            ];
+
+            stats.forEach((st, idx) => {
+                const bx = 32 + idx * 182;
+                const by = 255;
+                ctx.fillStyle = 'rgba(19, 21, 31, 0.9)';
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+                ctx.lineWidth = 1.5;
+                ctx.fillRect(bx, by, 170, 68);
+                ctx.strokeRect(bx, by, 170, 68);
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '12px "Noto Sans TC", sans-serif';
+                ctx.fillText(st.label, bx + 12, by + 24);
+
+                ctx.fillStyle = st.color;
+                ctx.font = '900 20px Orbitron, "Noto Sans TC", sans-serif';
+                ctx.fillText(st.val, bx + 12, by + 52);
+            });
+
+            // 9. 時間戳記
+            const dateStr = new Date().toLocaleDateString('zh-TW');
+            ctx.fillStyle = '#64748b';
+            ctx.font = '11px Orbitron, sans-serif';
+            ctx.fillText(`VERIFIED BY MSI DRAGON ENGINE • ${dateStr}`, 32, h - 18);
+
+            // 輸出為圖片
+            const dataUrl = canvas.toDataURL('image/png');
+            document.getElementById('generatedCardImg').src = dataUrl;
+            return dataUrl;
+        }
+
+        function openShareModal(isGameOver = false) {
+            generateAchievementCard();
+            const modal = document.getElementById('shareModal');
+            modal.classList.add('active');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toastMsg');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        /* =========================================================================
+           8. 按鈕與事件綁定
+           ========================================================================= */
+        document.getElementById('btnSound').addEventListener('click', () => {
+            sfx.enabled = !sfx.enabled;
+            document.getElementById('iconSoundOn').style.display = sfx.enabled ? 'block' : 'none';
+            document.getElementById('iconSoundOff').style.display = sfx.enabled ? 'none' : 'block';
+            if (sfx.enabled) sfx.select();
+        });
+
+        document.getElementById('btnHelp').addEventListener('click', () => {
+            sfx.select();
+            document.getElementById('helpModal').classList.add('active');
+        });
+
+        document.getElementById('btnLeaderboard').addEventListener('click', () => {
+            sfx.select();
+            openLeaderboardModal(false);
+        });
+
+        document.getElementById('btnRefreshLeaderboard').addEventListener('click', () => {
+            sfx.select();
+            fetchLeaderboard();
+        });
+
+        document.getElementById('btnSubmitScore').addEventListener('click', submitScoreToGAS);
+
+        document.getElementById('btnOpenShare').addEventListener('click', () => {
+            sfx.select();
+            openShareModal(false);
+        });
+
+        /* =========================================================================
+           9. Google 試算表排行榜寫入 (避開 CORS) 與讀取 (JSONP)
+           ========================================================================= */
+        const LOCAL_LB_KEY = 'msi_match3_local_leaderboard';
+        const PLAYER_NAME_KEY = 'msi_match3_player_name';
+
+        function openLeaderboardModal(isGameOver = false) {
+            const nameInput = document.getElementById('playerNameInput');
+            if (!nameInput.value && localStorage.getItem(PLAYER_NAME_KEY)) {
+                nameInput.value = localStorage.getItem(PLAYER_NAME_KEY);
+            }
+
+            const rank = getPlayerRank(score);
+            document.getElementById('submitScorePreview').textContent = score.toLocaleString();
+            document.getElementById('submitRankPreview').textContent = rank.title;
+            document.getElementById('gasConfigHint').style.display = GAS_WEB_APP_URL ? 'none' : 'block';
+
+            const btnSubmit = document.getElementById('btnSubmitScore');
+            btnSubmit.disabled = false;
+            btnSubmit.textContent = isGameOver ? '登錄結算成績' : '上傳成績';
+
+            document.getElementById('leaderboardModal').classList.add('active');
+            fetchLeaderboard();
+        }
+
+        function getLocalLeaderboard() {
+            try {
+                return JSON.parse(localStorage.getItem(LOCAL_LB_KEY) || '[]');
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveLocalLeaderboard(entry) {
+            const list = getLocalLeaderboard();
+            list.push(entry);
+            list.sort((a, b) => Number(b.score) - Number(a.score));
+            const topList = list.slice(0, 10);
+            localStorage.setItem(LOCAL_LB_KEY, JSON.stringify(topList));
+            return topList;
+        }
+
+        /**
+         * 寫入成績至 GAS：
+         * 使用 Content-Type: text/plain;charset=utf-8 與 mode: 'no-cors' 傳送 JSON 字串，
+         * 避免瀏覽器對 application/json 發出 CORS Preflight (OPTIONS) 預檢失敗。
+         */
+        async function submitScoreToGAS() {
+            const inputEl = document.getElementById('playerNameInput');
+            const btnEl = document.getElementById('btnSubmitScore');
+            const playerName = (inputEl.value || '').trim() || 'MSI 龍魂玩家';
+
+            if (score <= 0) {
+                showToast('⚠️ 目前戰力為 0，先消除小龍累積分數再上傳吧！');
+                return;
+            }
+
+            localStorage.setItem(PLAYER_NAME_KEY, playerName);
+
             const payload = {
-                customerName: name,
-                customerPhone: phone,
-                potName: currentOrder.potName,
-                soupName: currentOrder.soupName,
-                basePrice: currentOrder.basePrice,
-                totalPrice: currentOrder.totalPrice,
-                note: note
+                playerName: playerName,
+                score: Number(score),
+                maxCombo: Number(maxCombo),
+                totalMatched: Number(totalMatchedLaptops),
+                rankTitle: getPlayerRank(score).title,
+                playedAt: new Date().toISOString()
             };
 
+            btnEl.disabled = true;
+            btnEl.textContent = '寫入中...';
+
+            // 同步更新本機榜單作為即時備援
+            saveLocalLeaderboard(payload);
+
+            if (!GAS_WEB_APP_URL) {
+                renderLeaderboardTable(getLocalLeaderboard());
+                showToast('🏆 已存入本機排行榜（設定 GAS 網址後將同步至 Google 試算表）');
+                btnEl.disabled = false;
+                btnEl.textContent = '上傳成績';
+                return;
+            }
+
             try {
-                // 使用 mode: 'no-cors' 與 text/plain 避開 CORS 預檢錯誤
-                await fetch(GAS_WEB_APP_URL, {
+                // 先以 URL 查詢參數附上成績資料作為雙重保險，同時保留 text/plain JSON body
+                const sep = GAS_WEB_APP_URL.includes('?') ? '&' : '?';
+                const queryParams = new URLSearchParams({
+                    action: 'submit',
+                    playerName: payload.playerName,
+                    score: String(payload.score),
+                    maxCombo: String(payload.maxCombo),
+                    totalMatched: String(payload.totalMatched),
+                    rankTitle: payload.rankTitle,
+                    playedAt: payload.playedAt
+                });
+
+                await fetch(`${GAS_WEB_APP_URL}${sep}${queryParams.toString()}`, {
                     method: 'POST',
                     mode: 'no-cors',
                     headers: {
@@ -974,28 +1646,225 @@
                     body: JSON.stringify(payload)
                 });
 
-                orderStatus.textContent = '✅ 訂單已成功送出至試算表！';
-                orderStatus.className = 'order-status success';
-                orderForm.reset();
-                confirmBtn.textContent = '已完成訂購';
-
+                showToast('✅ 成績已送出至 Google 試算表！正在更新榜單...');
+                // 等待 GAS 寫入完成後重新抓取最新排行榜
                 setTimeout(() => {
-                    resultModal.classList.remove('open');
-                }, 1500);
-            } catch (error) {
-                console.error('寫入試算表失敗:', error);
-                orderStatus.textContent = '送出失敗，請稍後再試或直接來電訂購。';
-                orderStatus.className = 'order-status error';
-                confirmBtn.disabled = false;
-                confirmBtn.textContent = '重新送出';
+                    fetchLeaderboard();
+                }, 1100);
+            } catch (err) {
+                console.error('寫入 GAS 失敗:', err);
+                renderLeaderboardTable(getLocalLeaderboard());
+                showToast('⚠️ 連線異常，已先為您保留於本機排行榜');
+            } finally {
+                btnEl.disabled = false;
+                btnEl.textContent = '上傳成績';
             }
-        });
-        resultModal.addEventListener('click', (e) => {
-            if (e.target === resultModal) resultModal.classList.remove('open');
+        }
+
+        /**
+         * 讀取排行榜：
+         * 透過動態建立 <script> 標籤進行 JSONP 呼叫，完全避開跨來源 CORS 限制。
+         */
+        function fetchLeaderboard() {
+            const container = document.getElementById('leaderboardContent');
+            container.innerHTML = '<div class="lb-status">⏳ 正在同步龍魂排行榜...</div>';
+
+            if (!GAS_WEB_APP_URL) {
+                const localList = getLocalLeaderboard();
+                if (localList.length === 0) {
+                    renderLeaderboardTable([
+                        { playerName: 'LuckyTitan', score: 12800, maxCombo: 5, rankTitle: '⚡ 極光戰神領航員 (RAIDER PRO)' },
+                        { playerName: 'CyberDragon', score: 8600, maxCombo: 4, rankTitle: '🔥 狂熱電競玩家 (CYBORG ELITE)' }
+                    ]);
+                } else {
+                    renderLeaderboardTable(localList);
+                }
+                return;
+            }
+
+            const callbackName = 'msiLeaderboardCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+            const scriptEl = document.createElement('script');
+
+            const timeoutId = setTimeout(() => {
+                cleanupJsonp();
+                const fallbackList = getLocalLeaderboard();
+                if (fallbackList.length > 0) {
+                    renderLeaderboardTable(fallbackList);
+                    showToast('⚠️ 榜單同步逾時，顯示本機快取紀錄');
+                } else {
+                    container.innerHTML = '<div class="lb-status">無法取得榜單資料，請稍後再試。</div>';
+                }
+            }, 8000);
+
+            function cleanupJsonp() {
+                clearTimeout(timeoutId);
+                if (window[callbackName]) {
+                    delete window[callbackName];
+                }
+                if (scriptEl.parentNode) {
+                    scriptEl.parentNode.removeChild(scriptEl);
+                }
+            }
+
+            window[callbackName] = function (response) {
+                cleanupJsonp();
+                if (response && response.ok && Array.isArray(response.leaderboard)) {
+                    renderLeaderboardTable(response.leaderboard);
+                } else {
+                    container.innerHTML = '<div class="lb-status">排行榜格式異常，請檢查 GAS 腳本設定。</div>';
+                }
+            };
+
+            const sep = GAS_WEB_APP_URL.includes('?') ? '&' : '?';
+            scriptEl.src = `${GAS_WEB_APP_URL}${sep}action=leaderboard&limit=10&callback=${encodeURIComponent(callbackName)}`;
+            scriptEl.onerror = function () {
+                cleanupJsonp();
+                const fallbackList = getLocalLeaderboard();
+                if (fallbackList.length > 0) {
+                    renderLeaderboardTable(fallbackList);
+                } else {
+                    container.innerHTML = '<div class="lb-status">載入排行榜失敗，請確認 GAS 權限已設為「所有人」。</div>';
+                }
+            };
+
+            document.body.appendChild(scriptEl);
+        }
+
+        function renderLeaderboardTable(rows) {
+            const container = document.getElementById('leaderboardContent');
+            if (!rows || rows.length === 0) {
+                container.innerHTML = '<div class="lb-status">目前尚無榜單紀錄，快來搶下第一名吧！</div>';
+                return;
+            }
+
+            const htmlRows = rows.slice(0, 10).map((item, idx) => {
+                const rankNum = idx + 1;
+                const rankClass = rankNum === 1 ? 'rank-1' : rankNum === 2 ? 'rank-2' : rankNum === 3 ? 'rank-3' : '';
+                const safeName = escapeHtml(item.playerName || '匿名玩家');
+                const safeScore = Number(item.score || 0).toLocaleString();
+                const safeCombo = Number(item.maxCombo || 1);
+
+                return `
+                    <tr>
+                        <td style="width:46px;"><span class="rank-badge ${rankClass}">${rankNum}</span></td>
+                        <td>
+                            <div style="font-weight:700; color:#fff;">${safeName}</div>
+                            <div style="font-size:0.68rem; color:#94a3b8;">最高 ${safeCombo}x 連擊</div>
+                        </td>
+                        <td style="text-align:right; font-family:'Orbitron',sans-serif; font-weight:800; color:var(--msi-cyan);">
+                            ${safeScore}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>名次</th>
+                            <th>玩家 / 連擊</th>
+                            <th style="text-align:right;">戰力分數</th>
+                        </tr>
+                    </thead>
+                    <tbody>${htmlRows}</tbody>
+                </table>
+            `;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // 綁定彈窗關閉按鈕與點擊遮罩關閉
+        document.querySelectorAll('[data-close]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-close');
+                const modal = document.getElementById(targetId);
+                if (modal) modal.classList.remove('active');
+            });
         });
 
-        // 初始化繪製轉盤
-        drawWheel();
+        document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+            backdrop.addEventListener('click', (e) => {
+                if (e.target === backdrop) {
+                    backdrop.classList.remove('active');
+                }
+            });
+        });
+
+        // 儲存成就圖卡
+        document.getElementById('btnDownloadCard').addEventListener('click', () => {
+            sfx.select();
+            const dataUrl = generateAchievementCard();
+            const link = document.createElement('a');
+            link.download = `MSI_Lucky_Match3_${score}.png`;
+            link.href = dataUrl;
+            link.click();
+            showToast('🖼️ 龍魂成就圖卡已開始下載！');
+        });
+
+        // 彈窗內再戰一局按鈕
+        document.getElementById('btnPlayAgainFromModal').addEventListener('click', () => {
+            document.getElementById('shareModal').classList.remove('active');
+            resetGame();
+        });
+
+        // 一鍵分享戰績（優先使用 Web Share API，失敗則複製文字至剪貼簿）
+        document.getElementById('btnNativeShare').addEventListener('click', async () => {
+            sfx.select();
+            const rank = getPlayerRank(score);
+            const shareText = `🐉 我在《MSI 微星阿龍消消樂》獲得 ${score.toLocaleString()} 分！榮譽頭銜：${rank.title}（最高 ${maxCombo}x 連擊）🔥`;
+
+            try {
+                if (navigator.share) {
+                    await navigator.share({
+                        title: 'MSI 微星阿龍消消樂 戰績分享',
+                        text: shareText
+                    });
+                    showToast('🎉 戰績已成功分享！');
+                    return;
+                }
+            } catch (err) {
+                // 取消分享或環境不支援時退回剪貼簿複製
+            }
+
+            // 備用方案：複製文字到剪貼簿
+            const tempInput = document.createElement('textarea');
+            tempInput.value = shareText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('📋 戰績與稱號已複製，快貼上分享吧！');
+        });
+
+        // 底部重新超頻開局按鈕
+        document.getElementById('btnRestart').addEventListener('click', () => {
+            resetGame();
+        });
+
+        function resetGame() {
+            score = 0;
+            moves = INITIAL_MOVES;
+            maxCombo = 1;
+            totalMatchedLaptops = 0;
+            selectedTile = null;
+            isProcessing = false;
+            sfx.swap();
+            updateUI();
+            initBoard();
+        }
+
+        // 啟動初始化
+        initLegend();
+        updateUI();
+        initBoard();
     </script>
 </body>
 </html>
