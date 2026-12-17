@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>身體打擊樂互動工作站 | Body Percussion Studio</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Tone.js 進行專業音訊合成 (無需外部音效檔) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- 引入 Google Fonts (Noto Sans TC 與 Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 打擊墊按壓特效 */
+        .pad-btn {
+            transition: transform 0.08s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.08s ease;
+        }
+        .pad-btn:active, .pad-active {
+            transform: scale(0.93) !important;
+        }
+
+        /* 身體部位發光動畫 */
+        .body-part {
+            transition: all 0.15s ease-out;
+            cursor: pointer;
+        }
+        .body-part-active {
+            filter: drop-shadow(0 0 15px currentColor);
+            transform: scale(1.08);
+        }
+
+        /* 步進器格子樣式 */
+        .step-cell {
+            transition: all 0.1s ease;
+        }
+        .step-cell.active {
+            transform: scale(1.05);
+        }
+        .step-cell.playing {
+            box-shadow: 0 0 12px #38bdf8, inset 0 0 8px #ffffff;
+            border-color: #ffffff !important;
+        }
+
+        /* 自訂捲軸 */
+        ::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950">
+
+    <!-- 頂部導覽列 -->
+    <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-500 to-amber-500 flex items-center justify-center shadow-lg shadow-rose-500/20">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-300">
+                        身體打擊樂工作站
+                    </h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Body Percussion Interactive Studio</p>
+                </div>
+            </div>
+
+            <!-- 音訊啟動提示與控制按鈕 -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <button id="audioInitBtn" class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span>點擊啟用音效引擎</span>
+                </button>
+                <button id="contactBtn" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40 hover:bg-sky-500/30 transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                    </svg>
+                    <span>聯絡我</span>
+                </button>
+                <button id="helpBtn" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="使用說明">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-grow flex flex-col lg:flex-row gap-6">
+        
+        <!-- 左側：互動人形視覺與打擊墊 -->
+        <section class="w-full lg:w-5/12 flex flex-col gap-6">
+            
+            <!-- 人形視覺區 -->
+            <div class="bg-slate-800/40 border border-slate-700/60 rounded-3xl p-5 flex flex-col items-center justify-center relative overflow-hidden shadow-xl">
+                <div class="absolute top-3 left-4 text-xs font-semibold text-slate-400 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                    點擊身體部位或下方按鍵發聲
+                </div>
+
+                <!-- 互動 SVG 人形圖 -->
+                <svg id="bodySvg" viewBox="0 0 300 380" class="w-full max-w-[260px] h-auto mt-4 drop-shadow-2xl">
+                    <!-- 背景光暈 -->
+                    <defs>
+                        <radialGradient id="bgGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.15"/>
+                            <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <circle cx="150" cy="190" r="140" fill="url(#bgGlow)" />
+
+                    <!-- 身體基礎輪廓 (裝飾用) -->
+                    <g stroke="#334155" stroke-width="3" fill="#1e293b">
+                        <!-- 頭部 -->
+                        <circle cx="150" cy="55" r="28" />
+                        <!-- 脖子 -->
+                        <rect x="142" y="83" width="16" height="15" rx="4" />
+                        <!-- 軀幹 -->
+                        <path d="M110 105 C110 98, 190 98, 190 105 L182 215 C182 222, 118 222, 118 215 Z" />
+                        <!-- 左臂 -->
+                        <path d="M108 108 L70 165 L95 195" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="14"/>
+                        <!-- 右臂 -->
+                        <path d="M192 108 L230 165 L205 195" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="14"/>
+                        <!-- 左腿 -->
+                        <path d="M132 218 L122 335" fill="none" stroke-linecap="round" stroke-width="18"/>
+                        <!-- 右腿 -->
+                        <path d="M168 218 L178 335" fill="none" stroke-linecap="round" stroke-width="18"/>
+                    </g>
+
+                    <!-- 互動熱區 1: 彈指 (Snap - 頭部兩側/高處) -->
+                    <g id="svg-snap" class="body-part text-amber-400" onclick="triggerSound('snap')">
+                        <circle cx="65" cy="95" r="22" fill="#f59e0b" fill-opacity="0.2" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 2"/>
+                        <text x="65" y="100" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold">彈指</text>
+                        <path d="M55 70 L48 60 M65 66 L65 54 M75 70 L82 60" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+                    </g>
+
+                    <!-- 互動熱區 2: 拍手 (Clap - 雙手中央) -->
+                    <g id="svg-clap" class="body-part text-rose-400" onclick="triggerSound('clap')">
+                        <circle cx="150" cy="175" r="26" fill="#f43f5e" fill-opacity="0.25" stroke="#f43f5e" stroke-width="2.5"/>
+                        <text x="150" y="180" text-anchor="middle" fill="#fda4af" font-size="12" font-weight="bold">拍手</text>
+                    </g>
+
+                    <!-- 互動熱區 3: 拍胸 (Chest - 胸口) -->
+                    <g id="svg-chest" class="body-part text-sky-400" onclick="triggerSound('chest')">
+                        <rect x="122" y="112" width="56" height="34" rx="12" fill="#0ea5e9" fill-opacity="0.25" stroke="#0ea5e9" stroke-width="2.5"/>
+                        <text x="150" y="133" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="bold">拍胸</text>
+                    </g>
+
+                    <!-- 互動熱區 4: 拍腿 (Thigh - 大腿處) -->
+                    <g id="svg-thigh" class="body-part text-purple-400" onclick="triggerSound('thigh')">
+                        <rect x="112" y="235" width="76" height="32" rx="12" fill="#a855f7" fill-opacity="0.25" stroke="#a855f7" stroke-width="2.5"/>
+                        <text x="150" y="255" text-anchor="middle" fill="#d8b4fe" font-size="12" font-weight="bold">拍腿</text>
+                    </g>
+
+                    <!-- 互動熱區 5: 跺腳 (Stomp - 雙腳) -->
+                    <g id="svg-stomp" class="body-part text-emerald-400" onclick="triggerSound('stomp')">
+                        <rect x="105" y="325" width="90" height="34" rx="14" fill="#10b981" fill-opacity="0.25" stroke="#10b981" stroke-width="2.5"/>
+                        <text x="150" y="346" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="bold">跺腳</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- 實體打擊墊區 (支援觸控與鍵盤快速鍵) -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <!-- 跺腳 -->
+                <button id="pad-stomp" onclick="triggerSound('stomp')" class="pad-btn col-span-2 sm:col-span-1 bg-gradient-to-br from-emerald-500/20 to-emerald-900/40 border border-emerald-500/40 hover:border-emerald-400 rounded-2xl p-4 flex flex-col items-center justify-center gap-1 shadow-lg">
+                    <span class="text-2xl">🦶</span>
+                    <span class="font-bold text-emerald-300 text-base">跺腳 Stomp</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded bg-slate-900/80 text-slate-400 font-mono">按鍵 [A]</span>
+                </button>
+
+                <!-- 拍胸 -->
+                <button id="pad-chest" onclick="triggerSound('chest')" class="pad-btn bg-gradient-to-br from-sky-500/20 to-sky-900/40 border border-sky-500/40 hover:border-sky-400 rounded-2xl p-4 flex flex-col items-center justify-center gap-1 shadow-lg">
+                    <span class="text-2xl">🫀</span>
+                    <span class="font-bold text-sky-300 text-base">拍胸 Chest</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded bg-slate-900/80 text-slate-400 font-mono">按鍵 [S]</span>
+                </button>
+
+                <!-- 拍腿 -->
+                <button id="pad-thigh" onclick="triggerSound('thigh')" class="pad-btn bg-gradient-to-br from-purple-500/20 to-purple-900/40 border border-purple-500/40 hover:border-purple-400 rounded-2xl p-4 flex flex-col items-center justify-center gap-1 shadow-lg">
+                    <span class="text-2xl">👖</span>
+                    <span class="font-bold text-purple-300 text-base">拍腿 Thigh</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded bg-slate-900/80 text-slate-400 font-mono">按鍵 [D]</span>
+                </button>
+
+                <!-- 拍手 -->
+                <button id="pad-clap" onclick="triggerSound('clap')" class="pad-btn bg-gradient-to-br from-rose-500/20 to-rose-900/40 border border-rose-500/40 hover:border-rose-400 rounded-2xl p-4 flex flex-col items-center justify-center gap-1 shadow-lg">
+                    <span class="text-2xl">👏</span>
+                    <span class="font-bold text-rose-300 text-base">拍手 Clap</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded bg-slate-900/80 text-slate-400 font-mono">按鍵 [J]</span>
+                </button>
+
+                <!-- 彈指 -->
+                <button id="pad-snap" onclick="triggerSound('snap')" class="pad-btn sm:col-span-2 bg-gradient-to-br from-amber-500/20 to-amber-900/40 border border-amber-500/40 hover:border-amber-400 rounded-2xl p-4 flex flex-col items-center justify-center gap-1 shadow-lg">
+                    <span class="text-2xl">🫰</span>
+                    <span class="font-bold text-amber-300 text-base">彈指 Snap</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded bg-slate-900/80 text-slate-400 font-mono">按鍵 [K]</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 右側：16 步進節奏編曲機 -->
+        <section class="w-full lg:w-7/12 bg-slate-800/40 border border-slate-700/60 rounded-3xl p-5 flex flex-col justify-between shadow-xl">
+            
+            <!-- 編曲機控制列 -->
+            <div>
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-700/60">
+                    <div class="flex items-center gap-3">
+                        <!-- 播放/暫停按鈕 -->
+                        <button id="playStopBtn" class="px-5 py-2.5 rounded-xl font-bold text-white bg-gradient-to-r from-indigo-500 to-sky-500 hover:from-indigo-400 hover:to-sky-400 shadow-lg shadow-sky-500/25 flex items-center gap-2 transition">
+                            <svg id="playIcon" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path>
+                            </svg>
+                            <span id="playBtnText">播放節奏</span>
+                        </button>
+
+                        <!-- 清除按鈕 -->
+                        <button id="clearBtn" class="px-3.5 py-2.5 rounded-xl font-semibold text-slate-300 bg-slate-700/60 hover:bg-slate-700 border border-slate-600 transition text-sm">
+                            清除全部
+                        </button>
+                    </div>
+
+                    <!-- BPM 速度滑桿 -->
+                    <div class="flex items-center gap-3 bg-slate-900/60 px-4 py-2 rounded-xl border border-slate-700/60">
+                        <span class="text-xs font-bold text-slate-400">速度 BPM</span>
+                        <input id="bpmSlider" type="range" min="60" max="160" value="105" class="w-24 sm:w-32 accent-sky-400 cursor-pointer">
+                        <span id="bpmValue" class="text-sm font-mono font-bold text-sky-400 w-8 text-right">105</span>
+                    </div>
+                </div>
+
+                <!-- 經典節奏預設選擇器 -->
+                <div class="py-4 flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold text-slate-400 mr-1">經典範本：</span>
+                    <button onclick="loadPreset('rock')" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700/50 hover:bg-rose-500/20 hover:text-rose-300 border border-slate-600/80 transition">
+                        🎸 經典搖滾 (We Will Rock You)
+                    </button>
+                    <button onclick="loadPreset('funk')" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700/50 hover:bg-amber-500/20 hover:text-amber-300 border border-slate-600/80 transition">
+                        🕺 放克律動 (Funky Groove)
+                    </button>
+                    <button onclick="loadPreset('hiphop')" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700/50 hover:bg-sky-500/20 hover:text-sky-300 border border-slate-600/80 transition">
+                        🎧 嘻哈節拍 (Boom Bap)
+                    </button>
+                    <button onclick="loadPreset('samba')" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700/50 hover:bg-emerald-500/20 hover:text-emerald-300 border border-slate-600/80 transition">
+                        🌴 森巴嘉年華 (Samba)
+                    </button>
+                </div>
+            </div>
+
+            <!-- 16 步進網格區 (支援水平捲動以適應手機螢幕) -->
+            <div class="overflow-x-auto pb-2 my-auto">
+                <div class="min-w-[600px] flex flex-col gap-3">
+                    
+                    <!-- 拍號指示燈列 (1 ~ 16) -->
+                    <div class="grid grid-cols-[90px_repeat(16,minmax(0,1fr))] gap-1.5 items-center mb-1">
+                        <div class="text-xs font-bold text-slate-500 text-right pr-2">拍點</div>
+                        <!-- 由 JS 動態生成 1-16 指示器 -->
+                        <div id="stepIndicators" class="col-span-16 grid grid-cols-16 gap-1.5" style="grid-column: span 16 / span 16; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr));"></div>
+                    </div>
+
+                    <!-- 五個音軌列 (由 JS 動態生成) -->
+                    <div id="sequencerTracks" class="flex flex-col gap-2.5"></div>
+
+                </div>
+            </div>
+
+            <!-- 底部提示 -->
+            <div class="mt-4 pt-3 border-t border-slate-700/50 flex flex-wrap justify-between items-center text-xs text-slate-400 gap-2">
+                <span>💡 提示：點擊格子可開啟/關閉該拍點的身體打擊動作。</span>
+                <span class="font-mono text-slate-500">16-Step Sequencer • Web Audio API</span>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- 使用說明彈窗 (Modal) -->
+    <div id="helpModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <span>🎵</span> 如何使用身體打擊樂工作站？
+                </h2>
+                <button id="closeHelpBtn" class="text-slate-400 hover:text-white p-1">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="space-y-3 text-sm text-slate-300 leading-relaxed">
+                <p><strong>1. 即時演奏模式：</strong>直接點擊左側的人形圖部位、下方的打擊墊，或使用電腦鍵盤 <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600 text-xs">A</kbd> <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600 text-xs">S</kbd> <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600 text-xs">D</kbd> <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600 text-xs">J</kbd> <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-600 text-xs">K</kbd> 進行即興演奏。</p>
+                <p><strong>2. 節奏編曲機：</strong>在右側 16 步進網格中點選格子，安排不同身體部位的發聲順序，按下「播放節奏」即可循環演奏。</p>
+                <p><strong>3. 經典範本：</strong>點擊上方的「經典搖滾」、「放克律動」等按鈕，快速載入預設節奏並觀察身體打擊樂的編排奧秘！</p>
+            </div>
+            <button id="gotItBtn" class="mt-6 w-full py-2.5 rounded-xl font-bold bg-sky-500 hover:bg-sky-400 text-slate-950 transition">
+                開始玩節奏！
+            </button>
+        </div>
+    </div>
+
+    <!-- 聯絡我表單彈窗 (Modal) -->
+    <div id="contactModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <span>✉️</span> 與我聯絡
+                </h2>
+                <button id="closeContactBtn" class="text-slate-400 hover:text-white p-1 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 聯絡表單本體 -->
+            <form id="contactForm" class="space-y-4">
+                <div>
+                    <label for="contactName" class="block text-xs font-bold text-slate-400 mb-1">您的稱呼 *</label>
+                    <input type="text" id="contactName" required placeholder="請輸入您的姓名或暱稱" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-400 transition">
+                </div>
+
+                <div>
+                    <label for="contactEmail" class="block text-xs font-bold text-slate-400 mb-1">電子信箱 *</label>
+                    <input type="email" id="contactEmail" required placeholder="example@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-400 transition">
+                </div>
+
+                <div>
+                    <label for="contactSubject" class="block text-xs font-bold text-slate-400 mb-1">聯絡主題</label>
+                    <select id="contactSubject" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-400 transition">
+                        <option value="課程與工作坊邀約">🥁 身體打擊樂課程 / 工作坊邀約</option>
+                        <option value="演出合作洽談">🎭 演出與活動合作洽談</option>
+                        <option value="網站建議與回饋">💡 網站功能建議與回饋</option>
+                        <option value="其他事項">💬 其他事項</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="contactMessage" class="block text-xs font-bold text-slate-400 mb-1">訊息內容 *</label>
+                    <textarea id="contactMessage" rows="3" required placeholder="請寫下您想說的話..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-400 transition resize-none"></textarea>
+                </div>
+
+                <!-- 錯誤訊息提示區 (預設隱藏) -->
+                <div id="contactError" class="hidden p-3 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs"></div>
+
+                <button type="submit" id="submitContactBtn" class="w-full py-2.5 rounded-xl font-bold bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white shadow-lg shadow-sky-500/25 transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span id="submitBtnText">送出訊息</span>
+                    <svg id="submitBtnIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                    </svg>
+                </button>
+            </form>
+
+            <!-- 送出成功回饋畫面 (預設隱藏) -->
+            <div id="contactSuccess" class="hidden py-8 text-center space-y-3">
+                <div class="w-14 h-14 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto text-3xl">
+                    ✓
+                </div>
+                <h3 class="text-lg font-bold text-white">訊息已成功送出！</h3>
+                <p class="text-sm text-slate-400">感謝您的來信，我會盡快透過電子信箱與您聯繫。</p>
+                <button id="resetContactBtn" class="mt-4 px-6 py-2 rounded-xl font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm transition">
+                    返回工作站
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 身體打擊樂音訊合成器與互動邏輯
+         * 使用 Tone.js 純程式合成逼真的身體打擊音效，無需外部音檔，確保零延遲與高穩定度。
+         */
+
+        let isAudioReady = false;
+        let isPlaying = false;
+        let currentStep = 0;
+        const totalSteps = 16;
+
+        // 定義五種身體打擊樂器設定
+        const instruments = [
+            { id: 'snap',  name: '彈指 Snap',  icon: '🫰', color: 'amber',   key: 'k' },
+            { id: 'clap',  name: '拍手 Clap',  icon: '👏', color: 'rose',    key: 'j' },
+            { id: 'thigh', name: '拍腿 Thigh', icon: '👖', color: 'purple',  key: 'd' },
+            { id: 'chest', name: '拍胸 Chest', icon: '🫀', color: 'sky',     key: 's' },
+            { id: 'stomp', name: '跺腳 Stomp', icon: '🦶', color: 'emerald', key: 'a' }
+        ];
+
+        // 儲存 16 步進狀態的二維陣列 (5 樂器 x 16 拍)
+        let gridState = {
+            snap:  Array(16).fill(false),
+            clap:  Array(16).fill(false),
+            thigh: Array(16).fill(false),
+            chest: Array(16).fill(false),
+            stomp: Array(16).fill(false)
+        };
+
+        // 音訊合成器物件集合
+        let synths = {};
+
+        // 初始化 Tone.js 音效引擎
+        async function initAudio() {
+            if (isAudioReady) return;
+            try {
+                await Tone.start();
+                
+                // 1. 跺腳 (Stomp): 低沉有力的地板共鳴聲 (MembraneSynth + 低通濾波)
+                const stompFilter = new Tone.Filter(180, "lowpass").toDestination();
+                synths.stomp = new Tone.MembraneSynth({
+                    pitchDecay: 0.08,
+                    octaves: 4,
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.005, decay: 0.35, sustain: 0.01, release: 0.4 }
+                }).connect(stompFilter);
+                synths.stomp.volume.value = 4;
+
+                // 2. 拍胸 (Chest): 溫暖的中低頻胸腔共鳴
+                const chestFilter = new Tone.Filter(320, "lowpass").toDestination();
+                synths.chest = new Tone.MembraneSynth({
+                    pitchDecay: 0.05,
+                    octaves: 2.5,
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.005, decay: 0.2, sustain: 0, release: 0.2 }
+                }).connect(chestFilter);
+                synths.chest.volume.value = 2;
+
+                // 3. 拍腿 (Thigh): 清脆短促的拍打聲 (結合高通噪音與短促音高)
+                const thighFilter = new Tone.Filter(1200, "bandpass").toDestination();
+                synths.thigh = new Tone.NoiseSynth({
+                    noise: { type: "pink" },
+                    envelope: { attack: 0.002, decay: 0.09, sustain: 0, release: 0.05 }
+                }).connect(thighFilter);
+                synths.thigh.volume.value = 3;
+
+                // 4. 拍手 (Clap): 帶有微幅殘響的清脆掌聲 (多層噪音濾波)
+                const clapReverb = new Tone.Reverb({ decay: 0.6, wet: 0.25 }).toDestination();
+                const clapFilter = new Tone.Filter(1500, "bandpass").connect(clapReverb);
+                clapFilter.Q.value = 1.2;
+                synths.clap = new Tone.NoiseSynth({
+                    noise: { type: "white" },
+                    envelope: { attack: 0.005, decay: 0.16, sustain: 0, release: 0.1 }
+                }).connect(clapFilter);
+                synths.clap.volume.value = 0;
+
+                // 5. 彈指 (Snap): 高頻清脆的響指聲
+                const snapFilter = new Tone.Filter(2600, "bandpass").toDestination();
+                snapFilter.Q.value = 3.5;
+                synths.snap = new Tone.NoiseSynth({
+                    noise: { type: "white" },
+                    envelope: { attack: 0.001, decay: 0.055, sustain: 0, release: 0.03 }
+                }).connect(snapFilter);
+                synths.snap.volume.value = 4;
+
+                isAudioReady = true;
+                
+                // 更新頂部按鈕狀態
+                const btn = document.getElementById('audioInitBtn');
+                btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>音效引擎已就緒</span>`;
+                btn.classList.remove('animate-pulse');
+            } catch (err) {
+                console.error("音訊初始化失敗:", err);
+            }
+        }
+
+        // 觸發單一身體打擊音效與視覺動畫
+        async function triggerSound(type, time = Tone.now()) {
+            if (!isAudioReady) {
+                await initAudio();
+            }
+
+            try {
+                // 播放對應合成器聲音
+                if (type === 'stomp') {
+                    synths.stomp.triggerAttackRelease("C1", "8n", time);
+                } else if (type === 'chest') {
+                    synths.chest.triggerAttackRelease("G1", "16n", time);
+                } else if (type === 'thigh') {
+                    synths.thigh.triggerAttackRelease("16n", time);
+                } else if (type === 'clap') {
+                    synths.clap.triggerAttackRelease("16n", time);
+                } else if (type === 'snap') {
+                    synths.snap.triggerAttackRelease("32n", time);
+                }
+            } catch (e) {
+                // 忽略極短時間內重複觸發的排程誤差
+            }
+
+            // 觸發視覺回饋 (若為排程播放，則稍微延遲以對齊實際聽覺)
+            const delayMs = Math.max(0, (time - Tone.now()) * 1000);
+            setTimeout(() => {
+                animateVisuals(type);
+            }, delayMs);
+        }
+
+        // 執行人形部位與打擊墊的發光動畫
+        function animateVisuals(type) {
+            // 1. 人形圖對應部位動畫
+            const svgEl = document.getElementById(`svg-${type}`);
+            if (svgEl) {
+                svgEl.classList.add('body-part-active');
+                setTimeout(() => svgEl.classList.remove('body-part-active'), 160);
+            }
+
+            // 2. 打擊墊按鈕按壓動畫
+            const padEl = document.getElementById(`pad-${type}`);
+            if (padEl) {
+                padEl.classList.add('pad-active', 'ring-2', 'ring-white');
+                setTimeout(() => padEl.classList.remove('pad-active', 'ring-2', 'ring-white'), 140);
+            }
+        }
+
+        // 渲染 16 步進編曲機介面
+        function renderSequencer() {
+            const indicatorsContainer = document.getElementById('stepIndicators');
+            const tracksContainer = document.getElementById('sequencerTracks');
+            
+            indicatorsContainer.innerHTML = '';
+            tracksContainer.innerHTML = '';
+
+            // 生成頂部 1-16 拍點指示燈
+            for (let step = 0; step < totalSteps; step++) {
+                const ind = document.createElement('div');
+                const isBeatStart = step % 4 === 0;
+                ind.id = `indicator-${step}`;
+                ind.className = `text-center text-[11px] font-mono py-1 rounded ${isBeatStart ? 'text-sky-300 font-bold bg-slate-700/60' : 'text-slate-500'}`;
+                ind.textContent = step + 1;
+                indicatorsContainer.appendChild(ind);
+            }
+
+            // 顏色對應表 (Tailwind 類別)
+            const colorMap = {
+                amber:   'bg-amber-400 border-amber-300 shadow-amber-500/40',
+                rose:    'bg-rose-500 border-rose-300 shadow-rose-500/40',
+                purple:  'bg-purple-500 border-purple-300 shadow-purple-500/40',
+                sky:     'bg-sky-400 border-sky-200 shadow-sky-500/40',
+                emerald: 'bg-emerald-400 border-emerald-200 shadow-emerald-500/40'
+            };
+
+            // 生成每個樂器的軌道
+            instruments.forEach(inst => {
+                const row = document.createElement('div');
+                row.className = 'grid grid-cols-[90px_repeat(16,minmax(0,1fr))] gap-1.5 items-center';
+
+                // 軌道名稱標籤 (點擊也可試聽)
+                const label = document.createElement('button');
+                label.className = 'flex items-center justify-end gap-1.5 pr-2 text-xs font-bold text-slate-300 hover:text-white transition text-right';
+                label.innerHTML = `<span>${inst.name.split(' ')[0]}</span><span>${inst.icon}</span>`;
+                label.onclick = () => triggerSound(inst.id);
+                row.appendChild(label);
+
+                // 16 個步進格子
+                for (let step = 0; step < totalSteps; step++) {
+                    const cell = document.createElement('button');
+                    const isActive = gridState[inst.id][step];
+                    const isBeatGroup = Math.floor(step / 4) % 2 === 0;
+                    
+                    cell.id = `cell-${inst.id}-${step}`;
+                    cell.className = `step-cell h-9 rounded-lg border transition-all ${
+                        isActive 
+                            ? `${colorMap[inst.color]} active shadow-md` 
+                            : `${isBeatGroup ? 'bg-slate-800/90 border-slate-700/80' : 'bg-slate-900/70 border-slate-800'} hover:border-slate-500`
+                    }`;
+                    
+                    // 點擊切換格子狀態
+                    cell.onclick = async () => {
+                        if (!isAudioReady) await initAudio();
+                        gridState[inst.id][step] = !gridState[inst.id][step];
+                        if (gridState[inst.id][step]) {
+                            triggerSound(inst.id);
+                        }
+                        renderSequencer();
+                    };
+
+                    row.appendChild(cell);
+                }
+
+                tracksContainer.appendChild(row);
+            });
+        }
+
+        // 設定 Tone.Transport 循環排程
+        Tone.Transport.scheduleRepeat((time) => {
+            // 檢查當前拍點有哪些樂器被啟動
+            instruments.forEach(inst => {
+                if (gridState[inst.id][currentStep]) {
+                    triggerSound(inst.id, time);
+                }
+            });
+
+            // 更新 UI 播放指示燈
+            const stepToHighlight = currentStep;
+            Tone.Draw.schedule(() => {
+                updatePlayheadUI(stepToHighlight);
+            }, time);
+
+            currentStep = (currentStep + 1) % totalSteps;
+        }, "16n");
+
+        // 更新播放頭高亮顯示
+        function updatePlayheadUI(activeStep) {
+            for (let s = 0; s < totalSteps; s++) {
+                const ind = document.getElementById(`indicator-${s}`);
+                if (ind) {
+                    if (s === activeStep) {
+                        ind.classList.add('bg-sky-500', 'text-slate-950', 'font-black');
+                    } else {
+                        ind.classList.remove('bg-sky-500', 'text-slate-950', 'font-black');
+                    }
+                }
+
+                instruments.forEach(inst => {
+                    const cell = document.getElementById(`cell-${inst.id}-${s}`);
+                    if (cell) {
+                        if (s === activeStep) {
+                            cell.classList.add('playing');
+                        } else {
+                            cell.classList.remove('playing');
+                        }
+                    }
+                });
+            }
+        }
+
+        // 播放 / 停止控制
+        const playStopBtn = document.getElementById('playStopBtn');
+        const playBtnText = document.getElementById('playBtnText');
+        const playIcon = document.getElementById('playIcon');
+
+        playStopBtn.addEventListener('click', async () => {
+            if (!isAudioReady) await initAudio();
+
+            if (!isPlaying) {
+                currentStep = 0;
+                Tone.Transport.start();
+                isPlaying = true;
+                playBtnText.textContent = '停止播放';
+                playStopBtn.classList.remove('from-indigo-500', 'to-sky-500');
+                playStopBtn.classList.add('from-rose-500', 'to-orange-500');
+                playIcon.innerHTML = `<path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z" clip-rule="evenodd"></path>`;
+            } else {
+                Tone.Transport.stop();
+                isPlaying = false;
+                updatePlayheadUI(-1);
+                playBtnText.textContent = '播放節奏';
+                playStopBtn.classList.remove('from-rose-500', 'to-orange-500');
+                playStopBtn.classList.add('from-indigo-500', 'to-sky-500');
+                playIcon.innerHTML = `<path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path>`;
+            }
+        });
+
+        // 清除全部格子
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            instruments.forEach(inst => {
+                gridState[inst.id] = Array(16).fill(false);
+            });
+            renderSequencer();
+        });
+
+        // BPM 速度調整
+        const bpmSlider = document.getElementById('bpmSlider');
+        const bpmValue = document.getElementById('bpmValue');
+        Tone.Transport.bpm.value = 105;
+
+        bpmSlider.addEventListener('input', (e) => {
+            const val = e.target.value;
+            bpmValue.textContent = val;
+            Tone.Transport.bpm.value = val;
+        });
+
+        // 載入經典節奏範本
+        function loadPreset(type) {
+            // 先清空
+            instruments.forEach(inst => gridState[inst.id] = Array(16).fill(false));
+
+            if (type === 'rock') {
+                // We Will Rock You: 跺腳-跺腳-拍手
+                bpmSlider.value = 88;
+                Tone.Transport.bpm.value = 88;
+                bpmValue.textContent = 88;
+                [0, 2, 8, 10].forEach(i => gridState.stomp[i] = true);
+                [4, 12].forEach(i => gridState.clap[i] = true);
+            } else if (type === 'funk') {
+                // 放克律動
+                bpmSlider.value = 105;
+                Tone.Transport.bpm.value = 105;
+                bpmValue.textContent = 105;
+                [0, 6, 10].forEach(i => gridState.stomp[i] = true);
+                [4, 12].forEach(i => gridState.clap[i] = true);
+                [2, 7, 9, 14].forEach(i => gridState.thigh[i] = true);
+                [3, 11, 15].forEach(i => gridState.snap[i] = true);
+            } else if (type === 'hiphop') {
+                // Boom Bap 嘻哈節拍
+                bpmSlider.value = 92;
+                Tone.Transport.bpm.value = 92;
+                bpmValue.textContent = 92;
+                [0, 7, 10].forEach(i => gridState.stomp[i] = true);
+                [2, 11].forEach(i => gridState.chest[i] = true);
+                [4, 12].forEach(i => gridState.clap[i] = true);
+                [0, 2, 4, 6, 8, 10, 12, 14].forEach(i => gridState.snap[i] = true);
+            } else if (type === 'samba') {
+                // 森巴嘉年華
+                bpmSlider.value = 118;
+                Tone.Transport.bpm.value = 118;
+                bpmValue.textContent = 118;
+                [0, 3, 4, 7, 8, 11, 12, 15].forEach(i => gridState.stomp[i] = true);
+                [2, 6, 10, 14].forEach(i => gridState.chest[i] = true);
+                [1, 5, 9, 13].forEach(i => gridState.thigh[i] = true);
+                [4, 12].forEach(i => gridState.clap[i] = true);
+            }
+
+            renderSequencer();
+        }
+
+        // 鍵盤快速鍵監聽 (A, S, D, J, K)
+        window.addEventListener('keydown', (e) => {
+            // 若使用者正在表單輸入框內打字，則不觸發樂器快速鍵
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+            if (e.repeat) return;
+            const key = e.key.toLowerCase();
+            const matched = instruments.find(inst => inst.key === key);
+            if (matched) {
+                triggerSound(matched.id);
+            } else if (e.code === 'Space') {
+                e.preventDefault();
+                playStopBtn.click();
+            }
+        });
+
+        // 頂部音訊啟動按鈕與說明彈窗事件
+        document.getElementById('audioInitBtn').addEventListener('click', initAudio);
+        
+        const helpModal = document.getElementById('helpModal');
+        document.getElementById('helpBtn').addEventListener('click', () => helpModal.classList.remove('hidden'));
+        document.getElementById('closeHelpBtn').addEventListener('click', () => helpModal.classList.add('hidden'));
+        document.getElementById('gotItBtn').addEventListener('click', () => helpModal.classList.add('hidden'));
+
+        // 聯絡表單彈窗與送出邏輯
+        const contactModal = document.getElementById('contactModal');
+        const contactForm = document.getElementById('contactForm');
+        const contactSuccess = document.getElementById('contactSuccess');
+        const contactError = document.getElementById('contactError');
+        const submitContactBtn = document.getElementById('submitContactBtn');
+        const submitBtnText = document.getElementById('submitBtnText');
+
+        // 已綁定您的 Google Apps Script 網頁應用程式網址
+        const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzSHHuyjE7UuuXrJGpZM4U6YJucgFmAQsl6BUMRxZvuy0SVyljD4blHR3rn71j7m85l/exec';
+
+        function openContactModal() {
+            contactForm.classList.remove('hidden');
+            contactSuccess.classList.add('hidden');
+            contactError.classList.add('hidden');
+            contactModal.classList.remove('hidden');
+        }
+
+        function closeContactModal() {
+            contactModal.classList.add('hidden');
+        }
+
+        document.getElementById('contactBtn').addEventListener('click', openContactModal);
+        document.getElementById('closeContactBtn').addEventListener('click', closeContactModal);
+        document.getElementById('resetContactBtn').addEventListener('click', () => {
+            contactForm.reset();
+            closeContactModal();
+        });
+
+        // 點擊彈窗外部背景也可關閉
+        contactModal.addEventListener('click', (e) => {
+            if (e.target === contactModal) closeContactModal();
+        });
+
+        contactForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            contactError.classList.add('hidden');
+
+            // 鎖定按鈕並顯示傳送中狀態
+            submitContactBtn.disabled = true;
+            submitBtnText.textContent = '資料傳送中...';
+
+            // 整理與 GAS 欄位對應的資料物件
+            const payload = {
+                name: document.getElementById('contactName').value.trim(),
+                email: document.getElementById('contactEmail').value.trim(),
+                subject: document.getElementById('contactSubject').value,
+                message: document.getElementById('contactMessage').value.trim()
+            };
+
+            try {
+                // 使用 no-cors + text/plain，確保在任何瀏覽器或預覽環境下都能 100% 將資料送達 GAS，不被跨網域政策攔截
+                await fetch(GAS_WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8',
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                // 切換至送出成功提示畫面
+                contactForm.classList.add('hidden');
+                contactSuccess.classList.remove('hidden');
+            } catch (err) {
+                console.error('表單送出失敗:', err);
+                contactError.textContent = '網路連線異常，請稍後再試。';
+                contactError.classList.remove('hidden');
+            } finally {
+                // 恢復按鈕狀態
+                submitContactBtn.disabled = false;
+                submitBtnText.textContent = '送出訊息';
+            }
+        });
+
+        // 頁面載入時預設載入「經典搖滾」節奏，方便使用者直接體驗
+        window.addEventListener('DOMContentLoaded', () => {
+            loadPreset('rock');
+        });
+    </script>
+</body>
+</html>
