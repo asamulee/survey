@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>梁季・今晚吃哪鍋？</title>
+    <style>
+        :root {
+            --bg-cream: #FFF8F0;
+            --primary-orange: #D9532F;
+            --primary-dark: #A8321A;
+            --gold: #E6A23C;
+            --gold-light: #FDF3E3;
+            --text-dark: #3B2820;
+            --text-muted: #7A5C4D;
+            --card-bg: #FFFFFF;
+            --shadow: 0 10px 25px rgba(168, 50, 26, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            background-image: radial-gradient(#F3DEC9 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 16px 40px;
+        }
+
+        /* 頁首標題 */
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .brand-badge {
+            display: inline-block;
+            background: var(--primary-dark);
+            color: #FFF;
+            font-size: 0.78rem;
+            letter-spacing: 2px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            color: var(--primary-dark);
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+        }
+
+        /* 模式切換頁籤 */
+        .tabs {
+            display: flex;
+            background: #F2E2D2;
+            padding: 5px;
+            border-radius: 30px;
+            width: 100%;
+            max-width: 420px;
+            margin-bottom: 22px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.06);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 0;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 700;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--card-bg);
+            color: var(--primary-orange);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        /* 主內容容器 */
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 24px 20px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: var(--shadow);
+            border: 1px solid #F0DFCF;
+            position: relative;
+        }
+
+        .panel {
+            display: none;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 轉盤區 === */
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
+
+        .filter-chip {
+            border: 1.5px solid #E5CEB8;
+            background: var(--bg-cream);
+            color: var(--text-muted);
+            padding: 5px 12px;
+            border-radius: 18px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-chip.active {
+            background: var(--primary-orange);
+            border-color: var(--primary-orange);
+            color: #FFF;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto 22px;
+            max-width: 100%;
+        }
+
+        /* 指標 */
+        .wheel-pointer {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 14px solid transparent;
+            border-right: 14px solid transparent;
+            border-top: 26px solid var(--primary-dark);
+            z-index: 10;
+            filter: drop-shadow(0 3px 3px rgba(0,0,0,0.25));
+        }
+
+        .wheel-canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 6px solid var(--gold);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            display: block;
+        }
+
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 58px;
+            height: 58px;
+            background: var(--primary-dark);
+            border: 4px solid var(--gold-light);
+            border-radius: 50%;
+            color: #FFF;
+            font-weight: 800;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+            z-index: 5;
+            user-select: none;
+            transition: transform 0.15s;
+        }
+
+        .wheel-center:active {
+            transform: translate(-50%, -50%) scale(0.92);
+        }
+
+        .primary-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--primary-orange), var(--primary-dark));
+            color: #FFF;
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(217, 83, 47, 0.35);
+            transition: transform 0.15s, box-shadow 0.15s, opacity 0.2s;
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(217, 83, 47, 0.4);
+        }
+
+        .primary-btn:active {
+            transform: translateY(1px);
+        }
+
+        .primary-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* === 心理測驗區 === */
+        .quiz-progress {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+
+        .progress-dot {
+            flex: 1;
+            height: 6px;
+            border-radius: 4px;
+            background: #EFE0D1;
+            transition: background 0.3s;
+        }
+
+        .progress-dot.done {
+            background: var(--primary-orange);
+        }
+
+        .quiz-question {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 16px;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .quiz-option {
+            border: 2px solid #EFE0D1;
+            background: var(--bg-cream);
+            border-radius: 16px;
+            padding: 14px 16px;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary-orange);
+            background: #FFF;
+            transform: translateX(4px);
+        }
+
+        .quiz-emoji {
+            font-size: 1.6rem;
+            flex-shrink: 0;
+        }
+
+        .quiz-text {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .quiz-sub {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* === 店家資訊頁尾 === */
+        .store-info {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            max-width: 460px;
+        }
+
+        /* === 結果彈窗 Modal === */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(45, 25, 18, 0.65);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 100;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .modal-box {
+            background: #FFF;
+            border-radius: 26px;
+            padding: 28px 24px;
+            width: 100%;
+            max-width: 360px;
+            text-align: center;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.28);
+            border: 3px solid var(--gold);
+            position: relative;
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.75); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .result-tag {
+            display: inline-block;
+            background: var(--gold-light);
+            color: var(--primary-dark);
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+        }
+
+        .result-emoji {
+            font-size: 3.4rem;
+            margin: 6px 0;
+        }
+
+        .result-name {
+            font-size: 1.55rem;
+            font-weight: 900;
+            color: var(--primary-dark);
+            margin-bottom: 6px;
+        }
+
+        .result-price {
+            display: inline-block;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--primary-orange);
+            background: #FFF1EB;
+            padding: 4px 16px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+
+        .result-soup {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            background: var(--gold-light);
+            border: 1px dashed var(--gold);
+            padding: 6px 12px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .result-desc {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+            margin-bottom: 14px;
+        }
+
+        /* 訂餐表單樣式 */
+        .order-form {
+            text-align: left;
+            background: var(--bg-cream);
+            padding: 12px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            border: 1px solid #EFE0D1;
+        }
+
+        .form-group {
+            margin-bottom: 8px;
+        }
+
+        .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1.5px solid #E5CEB8;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            background: #FFF;
+            color: var(--text-dark);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary-orange);
+        }
+
+        .order-status {
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            min-height: 1.2em;
+        }
+
+        .order-status.success {
+            color: #2E7D32;
+        }
+
+        .order-status.error {
+            color: #C62828;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .secondary-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #E5CEB8;
+            background: #FFF;
+            color: var(--text-dark);
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .secondary-btn:hover {
+            background: var(--bg-cream);
+        }
+
+        .modal-actions .primary-btn {
+            flex: 1.4;
+            padding: 12px;
+            font-size: 0.95rem;
+        }
+
+        /* 彩帶動畫 */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            top: -12px;
+            z-index: 120;
+            pointer-events: none;
+            animation: fall 2.6s linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <span class="brand-badge">健康養生鍋</span>
+        <h1>梁季・今晚吃哪鍋？</h1>
+        <p class="subtitle">選擇障礙救星！轉出或測出你的命定小火鍋</p>
+    </header>
+
+    <!-- 模式切換 -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="wheel">🎡 命運轉盤</button>
+        <button class="tab-btn" data-tab="quiz">🔮 靈魂小測驗</button>
+        <button class="tab-btn" data-tab="group">🛒 團購</button>
+    </div>
+
+    <main class="card">
+        <!-- 面板 1：命運轉盤 -->
+        <section id="wheel-panel" class="panel active">
+            <div class="filter-row" id="filter-row">
+                <button class="filter-chip active" data-filter="all">全部鍋物 (20)</button>
+                <button class="filter-chip" data-filter="seafood">海鮮類</button>
+                <button class="filter-chip" data-filter="meat">肉品類</button>
+                <button class="filter-chip" data-filter="intestine">腸旺類</button>
+                <button class="filter-chip" data-filter="veg">素食類</button>
+                <button class="filter-chip" data-filter="budget">120內超值</button>
+            </div>
+
+            <div class="wheel-container">
+                <div class="wheel-pointer"></div>
+                <canvas id="wheelCanvas" class="wheel-canvas" width="600" height="600"></canvas>
+                <div class="wheel-center" id="wheelCenterBtn">開轉</div>
+            </div>
+
+            <button class="primary-btn" id="spinBtn">開始決定今晚這鍋！</button>
+        </section>
+
+        <!-- 面板 2：心理測驗 -->
+        <section id="quiz-panel" class="panel">
+            <div class="quiz-progress" id="quizProgress"></div>
+            <div class="quiz-question" id="quizQuestion"></div>
+            <div class="quiz-options" id="quizOptions"></div>
+        </section>
+
+        <!-- 面板 3：團購 -->
+        <section id="group-panel" class="panel">
+            <h2 class="quiz-question">🛒 梁季・多人團購</h2>
+            <p class="subtitle" style="text-align:center; margin-bottom:18px;">滿 5 鍋即可外送！歡迎揪團訂購。</p>
+            <button class="primary-btn" onclick="alert('團購表單功能準備中，歡迎直接來電 (02) 8259-6428 訂購！')">我要發起團購</button>
+        </section>
+    </main>
+
+    <footer class="store-info">
+        <strong>梁季 健康養生小火鍋（旗艦總店）</strong>｜5 鍋以上外送・冷熱飲免費暢飲<br>
+        低消 100 元（單點可抵低消）｜電話：(02) 8259-6428｜傳真：(02) 2255-9199<br>
+        地址：新北市板橋區文化路一段 188 巷 20 號<br>
+        營業時間：週一至五 11:00-14:00 / 17:00-21:00；週六日 11:00-21:00（每週三店休）
+    </footer>
+
+    <!-- 結果彈窗 -->
+    <div class="modal-backdrop" id="resultModal">
+        <div class="modal-box">
+            <span class="result-tag" id="resultTag">命定推薦</span>
+            <div class="result-emoji" id="resultEmoji">🍲</div>
+            <h2 class="result-name" id="resultName">綜合A肉品鍋</h2>
+            <div class="result-price" id="resultPrice">150 元</div>
+            <div class="result-soup" id="resultSoup"></div>
+            <p class="result-desc" id="resultDesc"></p>
+
+            <!-- 訂餐表單 -->
+            <form class="order-form" id="orderForm">
+                <div class="form-group">
+                    <input type="text" id="customerName" placeholder="您的稱呼（必填）" required>
+                </div>
+                <div class="form-group">
+                    <input type="tel" id="customerPhone" placeholder="聯絡電話（必填）" required>
+                </div>
+                <div class="form-group">
+                    <input type="text" id="orderNote" placeholder="備註（例如：豬/牛/羊、辣度）">
+                </div>
+            </form>
+            <div class="order-status" id="orderStatus"></div>
+
+            <div class="modal-actions">
+                <button class="secondary-btn" id="closeModalBtn">再選一次</button>
+                <button class="primary-btn" id="confirmBtn">送出這鍋訂單！</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 請替換為您部署完成的 Google Apps Script 網頁應用程式網址
+        const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxKU9Ltrfm4Fy2sGoNODUx1CuEEChLu_srtZnbYd-BcsoQSK7T7L9XT_L6ReRER5Wk/exec';
+
+        // 依據最新菜單整理的 20 款鍋物資料
+        const HOTPOTS = [
+            // 海鮮類
+            { id: 'changchun', name: '長春養生鍋', shortName: '長春養生鍋', price: 310, emoji: '🌿', tags: ['seafood', 'tonic'], color: '#D9532F', desc: '鮮蝦、蛤蜊、魚片、蕈菇類、五色時蔬，店長重磅推薦！' },
+            { id: 'seafood_premium', name: '海鮮極品鍋', shortName: '海鮮極品鍋', price: 250, emoji: '🦐', tags: ['seafood'], color: '#E6A23C', desc: '鮮蝦、魚片、蛤蜊、花枝、鮑魚片、火鍋料、時節蔬菜。' },
+            { id: 'seafood_assorted', name: '海鮮總匯鍋', shortName: '海鮮總匯鍋', price: 230, emoji: '🐟', tags: ['seafood'], color: '#F2994A', desc: '鮮蝦、魚片、蛤蜊、火鍋料，海味一次滿足！' },
+            { id: 'seafood_noodle', name: '海鮮燉麵', shortName: '海鮮燉麵', price: 190, emoji: '🍜', tags: ['seafood'], color: '#EB7D34', desc: '鮮蝦、蛤蜊、花枝、火鍋料、拉麵（無附白飯冬粉）。' },
+            { id: 'shrimp', name: '鮮蝦鍋', shortName: '鮮蝦鍋', price: 160, emoji: '🍤', tags: ['seafood'], color: '#E07A5F', desc: '鮮蝦、火鍋料、高麗菜，Q彈鮮甜好滋味。' },
+            { id: 'clam', name: '蛤蜊鍋', shortName: '蛤蜊鍋', price: 160, emoji: '🐚', tags: ['seafood'], color: '#3D5A80', desc: '蛤蜊、火鍋料、高麗菜，湯頭鮮美回甘。' },
+            { id: 'fish', name: '魚片鍋', shortName: '魚片鍋', price: 160, emoji: '🐠', tags: ['seafood'], color: '#457B9D', desc: '魚片、火鍋料、高麗菜，軟嫩清爽無負擔。' },
+            // 肉品類（豬/牛/羊 擇一）
+            { id: 'combo_a', name: '綜合A肉品鍋', shortName: '綜合A肉品', price: 150, emoji: '🥩', tags: ['meat', 'intestine'], color: '#C84B31', desc: '臭豆腐、鴨血、大腸、肉品（豬/牛/羊擇一）、高麗菜。' },
+            { id: 'combo_b', name: '綜合B肉品鍋', shortName: '綜合B肉品', price: 150, emoji: '🥓', tags: ['meat'], color: '#DF711B', desc: '火鍋料、肉品（豬/牛/羊擇一）、高麗菜。' },
+            { id: 'tofu_duck_meat', name: '豆腐鴨血肉品鍋', shortName: '豆腐鴨血肉', price: 120, emoji: '🥘', tags: ['meat', 'budget'], color: '#BA494B', desc: '臭豆腐、鴨血、肉品（豬/牛/羊擇一）、高麗菜。' },
+            { id: 'tofu_meat', name: '豆腐肉品鍋', shortName: '豆腐肉品鍋', price: 120, emoji: '🍲', tags: ['meat', 'budget'], color: '#B56576', desc: '臭豆腐、肉品（豬/牛/羊擇一）、高麗菜。' },
+            { id: 'duck_meat', name: '鴨血肉品鍋', shortName: '鴨血肉品鍋', price: 120, emoji: '🌶️', tags: ['meat', 'budget'], color: '#9E2A2B', desc: '鴨血、肉品（豬/牛/羊擇一）、高麗菜。' },
+            { id: 'meat', name: '肉品鍋', shortName: '肉品鍋', price: 100, emoji: '🍖', tags: ['meat', 'budget'], color: '#A8321A', desc: '肉品（豬/牛/羊擇一）、高麗菜，百元超值首選！' },
+            // 腸旺類
+            { id: 'wugeng', name: '五更腸旺', shortName: '五更腸旺', price: 135, emoji: '🔥', tags: ['intestine', 'spicy'], color: '#8C1C13', desc: '臭豆腐、鴨血、大腸、高麗菜，經典香辣超下飯。' },
+            { id: 'tofu_intestine', name: '豆腐腸旺鍋', shortName: '豆腐腸旺鍋', price: 115, emoji: '🌶️', tags: ['intestine', 'budget'], color: '#BF4342', desc: '臭豆腐、大腸、高麗菜。' },
+            { id: 'duck_intestine', name: '鴨血腸旺鍋', shortName: '鴨血腸旺鍋', price: 115, emoji: '🍲', tags: ['intestine', 'budget'], color: '#A4161A', desc: '鴨血、大腸、高麗菜。' },
+            { id: 'tofu_duck', name: '豆腐鴨血鍋', shortName: '豆腐鴨血鍋', price: 100, emoji: '🥘', tags: ['intestine', 'budget'], color: '#6D2E46', desc: '臭豆腐、鴨血、高麗菜，百元銅板價！' },
+            // 素食類
+            { id: 'five_veg', name: '五行蔬菜鍋', shortName: '五行蔬菜鍋', price: 200, emoji: '🥦', tags: ['veg', 'tonic'], color: '#6A994E', desc: '蕈菇類、五色時蔬、高麗菜，營養滿分。' },
+            { id: 'veg', name: '素食鍋', shortName: '素食鍋', price: 135, emoji: '🥬', tags: ['veg'], color: '#528265', desc: '素食火鍋料、臭豆腐、高麗菜。' },
+            { id: 'tofu_only', name: '豆腐鍋', shortName: '豆腐鍋', price: 100, emoji: '⬜', tags: ['veg', 'budget'], color: '#84A98C', desc: '臭豆腐、高麗菜，簡單清爽百元價。' }
+        ];
+
+        // 湯底加價選擇
+        const SOUPS = [
+            { name: '清燉湯底', extra: 0, veg: true },
+            { name: '麻辣（微辣/小辣）', extra: 5, veg: false },
+            { name: '麻辣（中辣）', extra: 10, veg: false },
+            { name: '麻辣（大辣）', extra: 15, veg: false },
+            { name: '番茄湯底', extra: 10, veg: true },
+            { name: '泡菜湯底', extra: 10, veg: false },
+            { name: '沙茶湯底', extra: 10, veg: false },
+            { name: '麻油藥膳', extra: 40, veg: true },
+            { name: '當歸藥膳', extra: 40, veg: true }
+        ];
+
+        // 心理測驗題庫
+        const QUIZ_STEPS = [
+            {
+                question: '今天的天氣或你的心情偏向哪一種？',
+                options: [
+                    { emoji: '🥶', text: '冷冷的／想進補', sub: '喝碗熱呼呼的養生湯', score: { tonic: 3, intestine: 1 } },
+                    { emoji: '😋', text: '餓扁了！想開胃', sub: '香辣重口味、大腸鴨血最過癮', score: { intestine: 3, meat: 1 } },
+                    { emoji: '🍃', text: '想吃清爽無負擔', sub: '鮮甜海味或健康蔬食', score: { veg: 3, seafood: 2 } }
+                ]
+            },
+            {
+                question: '你今天的預算大概落在哪裡呢？',
+                options: [
+                    { emoji: '💰', text: '省錢小資族（$100~$120）', sub: 'CP值越高越好', score: { budget: 3 } },
+                    { emoji: '✨', text: '偶爾犒賞自己（$150 以上）', sub: '想吃得澎湃豪華一點', score: { premium: 3, seafood: 1, tonic: 1 } }
+                ]
+            },
+            {
+                question: '這鍋裡「絕對不能少了」哪種主角？',
+                options: [
+                    { emoji: '🥩', text: '滿滿肉片', sub: '豬、牛、羊任選！', score: { meat: 3 } },
+                    { emoji: '🦐', text: '鮮甜海味', sub: '鮮蝦、蛤蜊、魚片最對味', score: { seafood: 3 } },
+                    { emoji: '🥦', text: '健康蔬食／臭豆腐', sub: '自然清甜最好吃', score: { veg: 3 } }
+                ]
+            }
+        ];
+
+        // === DOM 元素 ===
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const panels = document.querySelectorAll('.panel');
+        const filterChips = document.querySelectorAll('.filter-chip');
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spinBtn');
+        const wheelCenterBtn = document.getElementById('wheelCenterBtn');
+
+        const resultModal = document.getElementById('resultModal');
+        const resultTag = document.getElementById('resultTag');
+        const resultEmoji = document.getElementById('resultEmoji');
+        const resultName = document.getElementById('resultName');
+        const resultPrice = document.getElementById('resultPrice');
+        const resultSoup = document.getElementById('resultSoup');
+        const resultDesc = document.getElementById('resultDesc');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const confirmBtn = document.getElementById('confirmBtn');
+        const orderForm = document.getElementById('orderForm');
+        const orderStatus = document.getElementById('orderStatus');
+        const customerNameInput = document.getElementById('customerName');
+        const customerPhoneInput = document.getElementById('customerPhone');
+        const orderNoteInput = document.getElementById('orderNote');
+
+        // === 狀態管理 ===
+        let currentFilter = 'all';
+        let activeItems = [...HOTPOTS];
+        let currentRotation = 0; // radians
+        let isSpinning = false;
+        let quizIndex = 0;
+        let quizScores = {};
+        let currentOrder = null; // 暫存目前選出的鍋物與湯底資訊
+
+        // 頁籤切換邏輯
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => b.classList.remove('active'));
+                panels.forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                const target = btn.dataset.tab;
+                document.getElementById(`${target}-panel`).classList.add('active');
+                if (target === 'quiz') startQuiz();
+            });
+        });
+
+        // 篩選器邏輯
+        filterChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                if (isSpinning) return;
+                filterChips.forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                currentFilter = chip.dataset.filter;
+                activeItems = currentFilter === 'all'
+                    ? [...HOTPOTS]
+                    : HOTPOTS.filter(item => item.tags.includes(currentFilter));
+                currentRotation = 0;
+                drawWheel();
+            });
+        });
+
+        // === 繪製轉盤 ===
+        function drawWheel() {
+            const size = canvas.width;
+            const center = size / 2;
+            const radius = center - 4;
+            const sliceAngle = (2 * Math.PI) / activeItems.length;
+
+            ctx.clearRect(0, 0, size, size);
+            ctx.save();
+            ctx.translate(center, center);
+            ctx.rotate(currentRotation);
+
+            activeItems.forEach((item, i) => {
+                const startAngle = i * sliceAngle;
+                const endAngle = startAngle + sliceAngle;
+
+                // 繪製扇形
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.arc(0, 0, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = item.color;
+                ctx.fill();
+                ctx.strokeStyle = '#FFF8F0';
+                ctx.lineWidth = 4;
+                ctx.stroke();
+
+                // 繪製文字
+                ctx.save();
+                ctx.rotate(startAngle + sliceAngle / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = activeItems.length > 14 ? 'bold 17px "PingFang TC", sans-serif' : (activeItems.length > 8 ? 'bold 21px "PingFang TC", sans-serif' : 'bold 25px "PingFang TC", sans-serif');
+                ctx.shadowColor = 'rgba(0,0,0,0.35)';
+                ctx.shadowBlur = 4;
+                ctx.fillText(item.shortName, radius - 22, 6);
+                ctx.restore();
+            });
+
+            ctx.restore();
+        }
+
+        // === 轉盤旋轉動畫 ===
+        function spinWheel() {
+            if (isSpinning || activeItems.length === 0) return;
+            isSpinning = true;
+            spinBtn.disabled = true;
+            spinBtn.textContent = '香噴噴熬煮中...';
+
+            const extraSpins = 5 + Math.random() * 4; // 5~9 圈
+            const targetRotation = currentRotation + extraSpins * 2 * Math.PI + Math.random() * 2 * Math.PI;
+            const duration = 3800;
+            const startRotation = currentRotation;
+            const startTime = performance.now();
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                // easeOutCubic
+                const ease = 1 - Math.pow(1 - progress, 3);
+                currentRotation = startRotation + (targetRotation - startRotation) * ease;
+                drawWheel();
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    isSpinning = false;
+                    spinBtn.disabled = false;
+                    spinBtn.textContent = '再轉一次！';
+                    calculateWinner();
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        // 計算指標指到的項目（指標在正上方 -90度 / 1.5*PI）
+        function calculateWinner() {
+            const sliceAngle = (2 * Math.PI) / activeItems.length;
+            const normalizedRotation = ((currentRotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+            const pointerAngle = (1.5 * Math.PI - normalizedRotation + 2 * Math.PI) % (2 * Math.PI);
+            const winningIndex = Math.floor(pointerAngle / sliceAngle) % activeItems.length;
+            showResult(activeItems[winningIndex], '🎡 命運轉盤欽點');
+        }
+
+        spinBtn.addEventListener('click', spinWheel);
+        wheelCenterBtn.addEventListener('click', spinWheel);
+
+        // === 心理測驗邏輯 ===
+        function startQuiz() {
+            quizIndex = 0;
+            quizScores = { tonic: 0, spicy: 0, veg: 0, seafood: 0, meat: 0, budget: 0, premium: 0 };
+            renderQuizStep();
+        }
+
+        function renderQuizStep() {
+            const progressEl = document.getElementById('quizProgress');
+            const questionEl = document.getElementById('quizQuestion');
+            const optionsEl = document.getElementById('quizOptions');
+
+            progressEl.innerHTML = QUIZ_STEPS.map((_, idx) =>
+                `<div class="progress-dot ${idx <= quizIndex ? 'done' : ''}"></div>`
+            ).join('');
+
+            const step = QUIZ_STEPS[quizIndex];
+            questionEl.textContent = `Q${quizIndex + 1}. ${step.question}`;
+            optionsEl.innerHTML = '';
+
+            step.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-option';
+                btn.innerHTML = `
+                    <span class="quiz-emoji">${opt.emoji}</span>
+                    <div>
+                        <span class="quiz-text">${opt.text}</span>
+                        <span class="quiz-sub">${opt.sub}</span>
+                    </div>
+                `;
+                btn.addEventListener('click', () => {
+                    Object.entries(opt.score).forEach(([k, v]) => {
+                        quizScores[k] = (quizScores[k] || 0) + v;
+                    });
+                    quizIndex++;
+                    if (quizIndex < QUIZ_STEPS.length) {
+                        renderQuizStep();
+                    } else {
+                        finishQuiz();
+                    }
+                });
+                optionsEl.appendChild(btn);
+            });
+        }
+
+        function finishQuiz() {
+            let bestPot = HOTPOTS[0];
+            let bestScore = -1;
+
+            HOTPOTS.forEach(pot => {
+                let s = 0;
+                pot.tags.forEach(t => {
+                    if (quizScores[t]) s += quizScores[t];
+                });
+                if (quizScores.premium > 0 && pot.price >= 160) s += quizScores.premium;
+                if (quizScores.budget > 0 && pot.price <= 140) s += quizScores.budget;
+                // 加入微幅隨機避免永遠同一鍋
+                s += Math.random() * 0.8;
+                if (s > bestScore) {
+                    bestScore = s;
+                    bestPot = pot;
+                }
+            });
+
+            showResult(bestPot, '🔮 測驗專屬推薦');
+            startQuiz(); // 背景重置方便下次再玩
+        }
+
+        // === 結果彈窗與彩帶 ===
+        function showResult(pot, tagText) {
+            // 依據是否為素食鍋篩選適合的湯底
+            const soupPool = pot.tags.includes('veg') ? SOUPS.filter(s => s.veg) : SOUPS;
+            const pickedSoup = soupPool[Math.floor(Math.random() * soupPool.length)];
+            const totalPrice = pot.price + pickedSoup.extra;
+            const extraText = pickedSoup.extra === 0 ? '原價' : `+${pickedSoup.extra}元`;
+
+            resultTag.textContent = tagText;
+            resultEmoji.textContent = pot.emoji;
+            resultName.textContent = pot.name;
+            resultPrice.textContent = `原價 ${pot.price} 元（含湯底 ${totalPrice} 元）`;
+            resultSoup.textContent = `推薦搭配：${pickedSoup.name}（${extraText}）`;
+            resultDesc.textContent = pot.desc;
+
+            // 儲存目前訂單資訊，供送出至 Google 試算表使用
+            currentOrder = {
+                potName: pot.name,
+                soupName: pickedSoup.name,
+                basePrice: pot.price,
+                totalPrice: totalPrice
+            };
+
+            // 重置表單狀態
+            orderStatus.textContent = '';
+            orderStatus.className = 'order-status';
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = '送出這鍋訂單！';
+
+            resultModal.classList.add('open');
+            launchConfetti();
+        }
+
+        function launchConfetti() {
+            const colors = ['#D9532F', '#E6A23C', '#6A994E', '#FFF8F0', '#F2994A'];
+            for (let i = 0; i < 36; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti';
+                el.style.left = `${Math.random() * 100}vw`;
+                el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                el.style.animationDuration = `${1.8 + Math.random() * 1.4}s`;
+                el.style.width = `${7 + Math.random() * 7}px`;
+                el.style.height = `${7 + Math.random() * 7}px`;
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 3300);
+            }
+        }
+
+        closeModalBtn.addEventListener('click', () => resultModal.classList.remove('open'));
+        confirmBtn.addEventListener('click', async () => {
+            const name = customerNameInput.value.trim();
+            const phone = customerPhoneInput.value.trim();
+            const note = orderNoteInput.value.trim();
+
+            if (!name || !phone) {
+                orderStatus.textContent = '請填寫稱呼與聯絡電話喔！';
+                orderStatus.className = 'order-status error';
+                return;
+            }
+
+            if (!currentOrder) return;
+
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = '訂單送出中...';
+            orderStatus.textContent = '';
+
+            // 對應 GAS Code.gs 的欄位名稱
+            const payload = {
+                customerName: name,
+                customerPhone: phone,
+                potName: currentOrder.potName,
+                soupName: currentOrder.soupName,
+                basePrice: currentOrder.basePrice,
+                totalPrice: currentOrder.totalPrice,
+                note: note
+            };
+
+            try {
+                // 使用 mode: 'no-cors' 與 text/plain 避開 CORS 預檢錯誤
+                await fetch(GAS_WEB_APP_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                orderStatus.textContent = '✅ 訂單已成功送出至試算表！';
+                orderStatus.className = 'order-status success';
+                orderForm.reset();
+                confirmBtn.textContent = '已完成訂購';
+
+                setTimeout(() => {
+                    resultModal.classList.remove('open');
+                }, 1500);
+            } catch (error) {
+                console.error('寫入試算表失敗:', error);
+                orderStatus.textContent = '送出失敗，請稍後再試或直接來電訂購。';
+                orderStatus.className = 'order-status error';
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = '重新送出';
+            }
+        });
+        resultModal.addEventListener('click', (e) => {
+            if (e.target === resultModal) resultModal.classList.remove('open');
+        });
+
+        // 初始化繪製轉盤
+        drawWheel();
+    </script>
+</body>
+</html>
